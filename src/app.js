@@ -3,14 +3,21 @@ import { articles } from './data/articles.js';
 import { photos, photoGroups } from './data/photos.js';
 import { projects } from './data/projects.js';
 import { anime } from './data/anime.js';
-import { picks } from './data/picks.js';
+import { musicPlaylists, featuredMusic } from './data/music.js';
 
 const app = document.querySelector('#app');
-const state = { view: 'home', quoteIndex: 0, articleFilter: '全部', articleQuery: '', photoFilter: '全部', animeFilter: '全部', photoGroupId: null, photoIndex: 0 };
+const state = { view: 'home', quoteIndex: 0, articleFilter: '全部', articleQuery: '', photoFilter: '全部', animeFilter: '全部', photoGroupId: null, photoIndex: 0, musicTrackId: featuredMusic[0].id };
 const articleFilters = ['全部', ...new Set(articles.map((item) => item.category))];
 const photoFilters = ['全部', ...new Set(photoGroups.map((group) => group.tag))];
 const photoById = new Map(photos.map((item) => [item.id, item]));
 const animeFilters = ['全部', ...new Set(anime.map((item) => item.group))];
+const musicById = new Map(featuredMusic.map((track) => [track.id, track]));
+const playlistById = new Map(musicPlaylists.map((playlist) => [playlist.id, playlist]));
+
+const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+const musicEmbedUrl = (track) => `https://i.y.qq.com/n2/m/outchain/player/index.html?songid=${track.id}&songtype=${track.songtype || 0}`;
+const playlistTrackCount = musicPlaylists.reduce((total, playlist) => total + playlist.count, 0);
+const currentMusic = () => musicById.get(state.musicTrackId) || featuredMusic[0];
 
 const icon = (name, size = 17) => {
   const paths = {
@@ -61,7 +68,7 @@ function header() {
 }
 
 function hero() {
-    return `<section class="hero" id="top"><div class="hero-grid"></div><div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div><h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1><p class="hero-intro">${site.bio}</p><div class="hero-cta"><button class="btn btn-primary" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button><a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a></div><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div><div class="quote-card"><div class="quote-label">${icon("quote", 14)} 座右铭 / MOTTO</div><p id="quoteText">${quotes[0]}</p><button id="newQuote">换一句 ${icon("spark", 12)}</button></div></div><div class="hero-stage"><div class="hero-orbit"></div><div class="hero-card"><div class="hero-card-img"><img src="${site.avatar}" alt="笺离的视觉头像" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>01 / 06</span></div></div><div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div></div><div class="hero-scroll"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve"></div></section>`;
+    return `<section class="hero" id="top"><div class="hero-grid"></div><div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div><h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1><p class="hero-intro">${site.bio}</p><div class="hero-cta"><button class="btn btn-primary" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button><a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a><button class="btn btn-ghost" data-scroll="homeMusic">${icon('music', 16)} 听一首</button></div><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div><div class="quote-card"><div class="quote-label">${icon("quote", 14)} 座右铭 / MOTTO</div><p id="quoteText">${quotes[0]}</p><button id="newQuote">换一句 ${icon("spark", 12)}</button></div></div><div class="hero-stage"><div class="hero-orbit"></div><div class="hero-card"><div class="hero-card-img"><img src="${site.avatar}" alt="笺离的视觉头像" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>01 / 06</span></div></div><div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div></div><div class="hero-scroll"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve"></div></section>`;
 }
 function sidebar() {
   return `<aside class="sidebar"><div class="profile-card"><div class="avatar"><img src="${site.avatar}" alt="${site.nickname}" /></div><h3>${site.nickname}</h3><p>${site.bio}</p><div class="profile-actions"><button class="btn btn-primary" id="followBtn">Follow me</button><a class="btn btn-ghost" href="${site.social.find((item) => item.icon === 'mail')?.href || '#/home'}">联系</a></div><div class="social-row">${site.social.map((item) => `<a href="${item.href}" target="_blank" rel="noreferrer" aria-label="${item.label}">${icon(item.icon, 15)}</a>`).join('')}</div><div class="stats-grid">${[{value:articles.length,label:"文章"},{value:photos.length,label:"光影"},{value:projects.length,label:"作品"},{value:anime.length,label:"番剧"}].map((stat) => `<div class="stat"><b>${String(stat.value).padStart(2,"0")}</b><span>${stat.label}</span></div>`).join("")}</div></div><div class="side-card"><div class="side-heading">最近更新 <span>RECENT</span></div><div class="update-list">${articles.slice(0, 3).map((item) => `<div class="update-item"><b>${item.title}</b><i class="update-dot"></i><span>${item.date} · ${item.category}</span></div>`).join('')}</div></div><div class="side-card"><div class="side-heading">标签云 <span>TOPICS</span></div><div class="tag-cloud">${site.tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="side-card contact-card"><div class="side-heading">直接联系 <span>CONTACT</span></div><div class="contact-list"><span>抖音 <b>${site.contacts.douyinName}</b></span><span>抖音号 <b>${site.contacts.douyinId}</b></span><span>QQ <b>${site.contacts.qq}</b></span><span>微信 <b>${site.contacts.wechat}</b></span></div></div></aside>`;
@@ -77,8 +84,28 @@ function features() {
   return `<div class="feature-grid">${featureItems.map((item) => `<button class="feature" style="--feature-image:url('${item.image}');--feature-color:${item.color}" data-feature-view="${item.view}"><span class="feature-tag">${item.label}</span><span class="feature-arrow">${icon('arrow', 14)}</span><div class="feature-body"><h3>${item.title}</h3><p>${item.text}</p></div></button>`).join('')}</div>`;
 }
 
+function musicLounge() {
+  const track = currentMusic();
+  const playlist = playlistById.get(track.playlistId);
+  const tracks = featuredMusic.map((item, index) => `<button type="button" class="music-pick${item.id === track.id ? ' active' : ''}" data-music-id="${item.id}" aria-pressed="${item.id === track.id}"><span class="music-pick-no">${String(index + 1).padStart(2, '0')}</span><span class="music-pick-copy"><b>${item.title}</b><small>${item.artists.join(' / ')} · ${item.playlist}</small></span><span class="music-pick-tag">${item.full ? '完整' : '试听'}</span></button>`).join('');
+  return `<section class="music-lounge" id="homeMusic" aria-labelledby="homeMusicHeading">
+    <div class="music-lounge-head"><div><div class="section-kicker">NOW PLAYING · FROM MY PLAYLISTS</div><h2 class="section-title" id="homeMusicHeading">耳机里，最近常听。</h2><p class="section-sub">从三份自建歌单里挑了 ${featuredMusic.length} 首。点歌名切换，再按官方播放器的 ▶ 就能听；标「完整」的可整首放，标「试听」的由 QQ 音乐提供约 60 秒试听。</p></div><span class="music-lounge-count">${featuredMusic.length} 首精选</span></div>
+    <div class="music-player-card">
+      <div class="music-art"><img id="musicArt" src="${track.cover}" alt="${track.album} · ${track.title} 的专辑封面" width="500" height="500" loading="lazy" /></div>
+      <div class="music-player-copy">
+        <div class="music-now-line"><span class="music-from" id="musicFrom">${track.playlist} · 自建歌单</span><span class="music-mode${track.full ? ' is-full' : ' is-preview'}" id="musicMode">${track.full ? '完整可听' : '官方试听'}</span></div>
+        <h3 id="musicTitle">${track.title}</h3>
+        <p class="music-artist" id="musicArtist">${track.artists.join(' / ')}</p>
+        <div class="music-native"><iframe id="musicFrame" src="${musicEmbedUrl(track)}" title="QQ 音乐官方播放器：${track.title}" loading="lazy" allow="autoplay"></iframe></div>
+        <p class="music-source">QQ 音乐官方外链播放器。 <a id="musicPlaylistLink" href="${playlist.shareUrl}" target="_blank" rel="noopener noreferrer">打开《${playlist.title}》完整歌单 ↗</a></p>
+      </div>
+    </div>
+    <div class="music-pick-grid" role="group" aria-label="精选试听曲目">${tracks}</div>
+  </section>`;
+}
+
 function homeView() {
-  return `<div class="page-view active" id="homeView">${hero()}<main class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><div class="welcome-bar">${icon('spark', 16)} <span>欢迎来到我的小空间。这里放着正在发生的事、做过的东西，以及下一次想去的地方。</span></div><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div></div></div></main></div>`;
+  return `<div class="page-view active" id="homeView">${hero()}<main class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><div class="welcome-bar">${icon('spark', 16)} <span>欢迎来到我的小空间。这里放着正在发生的事、做过的东西，以及下一次想去的地方。</span></div><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></main></div>`;
 }
 
 function articlesView() {
@@ -121,8 +148,28 @@ function animeView() {
 }
 
 function picksView() {
-  const tones = { green: '#4d9e7f', violet: '#8975bb', blue: '#548cb0', amber: '#b38b47', rose: '#b86b7b' };
-  return `<div class="page-view" id="picksView"><div class="page-inner">${pageHeader('05 / PICKS', '一些真心推荐的，<br><em>希望你也会喜欢。</em>', '书、电影、音乐、工具和日常好物。按照“我会不会再次打开它”来打分。')}<div class="pick-grid">${picks.map((item) => `<article class="pick-card" style="--tone:${tones[item.tone]}"><div class="pick-top"><span class="pick-icon">${icon(item.icon, 22)}</span><span class="pick-score">${item.score}</span></div><span class="pick-type">${item.type}</span><h3>${item.title}</h3><details class="pick-details"><summary>展开推荐理由</summary><p>${item.reason}</p></details><div class="pick-meta"><span>${item.meta}</span>${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer">去看看 ${icon('external', 12)}</a>` : '<span>示例占位</span>'}</div></article>`).join('')}</div></div></div>`;
+  const cards = musicPlaylists.map((playlist, index) => {
+    const songs = playlist.songs.map((song, songIndex) => `<li class="music-track"><span class="music-track-no">${String(songIndex + 1).padStart(2, '0')}</span><span class="music-track-main"><b>${song.title}</b><small>${song.artists.join(' / ')}</small></span><span class="music-track-album">${song.album}</span><span class="music-track-duration">${clockText(song.duration)}</span></li>`).join('');
+    const description = playlist.description ? `<p class="music-playlist-desc">${playlist.description}</p>` : '';
+    const tags = playlist.tags.length ? `<div class="music-playlist-tags">${playlist.tags.map((tag) => `<span>#${tag}</span>`).join('')}</div>` : '';
+    return `<article class="music-playlist-card" id="playlist-${playlist.id}">
+      <div class="music-playlist-top">
+        <div class="music-playlist-cover"><img src="${playlist.cover}" alt="QQ 音乐自建歌单《${playlist.title}》封面" width="500" height="500" loading="lazy" /><span class="music-playlist-index">${String(index + 1).padStart(2, '0')}</span></div>
+        <div class="music-playlist-info">
+          <span class="music-playlist-kicker">QQ 音乐 · 自建歌单</span>
+          <h2>${playlist.title}</h2>
+          <p class="music-playlist-meta">${playlist.count} 首歌 · ${playlist.totalDuration}</p>
+          ${description}${tags}
+          <a class="music-playlist-link" href="${playlist.shareUrl}" target="_blank" rel="noopener noreferrer">在 QQ 音乐打开歌单 ${icon('external', 13)}</a>
+        </div>
+      </div>
+      <details class="music-track-details">
+        <summary><span>查看全部 ${playlist.count} 首曲目</span><span class="music-track-chevron">${icon('down', 15)}</span></summary>
+        <ol class="music-track-list">${songs}</ol>
+      </details>
+    </article>`;
+  }).join('');
+  return `<div class="page-view" id="picksView"><div class="page-inner">${pageHeader('05 / PICKS', '好物推荐，<br><em>先从耳朵开始。</em>', '现在先公开音乐。三份自建歌单，205 首歌，都是我在 QQ 音乐一首首收进去的。')}<div class="music-library-head"><div><div class="section-kicker">MY PLAYLISTS · QQ MUSIC</div><h2 class="section-title">我的自建歌单</h2></div><span class="music-library-total">3 份歌单 · ${playlistTrackCount} 首歌</span></div><div class="music-playlist-grid">${cards}</div><p class="music-library-note">歌单封面与曲目信息来自 QQ 音乐。点「在 QQ 音乐打开歌单」听完整版；主页最下面也放了 8 首可以直接点播的官方试听。</p></div></div>`;
 }
 function modals() {
   return `<div class="drawer-backdrop" id="articleDrawer"><article class="article-drawer"><button class="icon-btn close-modal" data-close="articleDrawer" aria-label="关闭">${icon('close')}</button><div id="articleDrawerContent"></div></article></div><div class="lightbox" id="lightbox"><button class="icon-btn close-modal" data-close="lightbox" aria-label="关闭">${icon('close')}</button><div class="lightbox-nav"><button class="icon-btn" id="prevPhoto" aria-label="上一张">${icon('arrow', 19)}</button><button class="icon-btn" id="nextPhoto" aria-label="下一张">${icon('arrow', 19)}</button></div><figure><img id="lightboxImage" alt="" /><figcaption id="lightboxCaption"></figcaption><a class="lightbox-original" id="lightboxOriginal" href="#" target="_blank" rel="noopener noreferrer">查看大图 <span aria-hidden="true">↗</span></a></figure></div><div class="project-modal" id="projectModal"><div class="project-dialog"><button class="icon-btn close-modal" data-close="projectModal" aria-label="关闭">${icon('close')}</button><div id="projectModalContent"></div></div></div>`;
@@ -188,12 +235,25 @@ function showPhoto() {
 function stepPhoto(direction) { const group = photoGroups.find((entry) => entry.id === state.photoGroupId); if (!group) return; state.photoIndex = (state.photoIndex + direction + group.items.length) % group.items.length; showPhoto(); }
 function openProject(id) { const item = projects.find((project) => project.id === id); if (!item) return; const links = (item.links || []).map((link) => `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label} ${icon('external', 12)}</a>`).join(''); document.querySelector('#projectModalContent').innerHTML = `<div class="project-cover"><img src="${item.cover}" alt="${item.title}" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.description}</p><p class="media-note">${item.mediaNote}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div>${links}</div></div>`; document.querySelector('#projectModal').classList.add('open'); document.body.style.overflow = 'hidden'; }
 function closeModal(id) { document.querySelector(`#${id}`)?.classList.remove('open'); if (!document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open')) document.body.style.overflow = ''; }
+function selectMusic(id) {
+  const track = musicById.get(id); if (!track) return;
+  const playlist = playlistById.get(track.playlistId); if (!playlist) return;
+  state.musicTrackId = id;
+  const art = document.querySelector('#musicArt'); if (art) { art.src = track.cover; art.alt = `${track.album} · ${track.title} 的专辑封面`; }
+  const title = document.querySelector('#musicTitle'); if (title) title.textContent = track.title;
+  const artist = document.querySelector('#musicArtist'); if (artist) artist.textContent = track.artists.join(' / ');
+  const from = document.querySelector('#musicFrom'); if (from) from.textContent = `${track.playlist} · 自建歌单`;
+  const mode = document.querySelector('#musicMode'); if (mode) { mode.textContent = track.full ? '完整可听' : '官方试听'; mode.className = `music-mode ${track.full ? 'is-full' : 'is-preview'}`; }
+  const frame = document.querySelector('#musicFrame'); if (frame) { frame.title = `QQ 音乐官方播放器：${track.title}`; frame.src = musicEmbedUrl(track); }
+  const link = document.querySelector('#musicPlaylistLink'); if (link) { link.href = playlist.shareUrl; link.textContent = `打开《${playlist.title}》完整歌单 ↗`; }
+  document.querySelectorAll('#homeMusic .music-pick').forEach((button) => { const active = button.dataset.musicId === id; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+}
 
 function bindEvents() {
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelector('#themeToggle')?.addEventListener('click', toggleTheme); document.querySelector('#floatingTheme')?.addEventListener('click', toggleTheme);
   document.querySelector('#menuToggle')?.addEventListener('click', () => { const menu = document.querySelector('#navLinks'); const open = menu.classList.toggle('open'); document.body.style.overflow = open ? 'hidden' : ''; if (open) menu.querySelector('button')?.focus(); });
-  document.querySelector('[data-scroll="homeContent"]')?.addEventListener('click', () => document.querySelector('#homeContent')?.scrollIntoView({ behavior: 'smooth' }));
+  document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   document.querySelector('#followBtn')?.addEventListener('click', (event) => { event.currentTarget.textContent = event.currentTarget.textContent === 'Follow me' ? 'Following ✓' : 'Follow me'; });
   document.querySelector('#articleSearch')?.addEventListener('input', (event) => { state.articleQuery = event.target.value; document.querySelector('#articleGrid').innerHTML = filteredArticles().map((item) => articleCard(item, true)).join(''); bindDynamicEvents(); });
   document.querySelectorAll('[data-filter-type]').forEach((button) => button.addEventListener('click', () => { const type = button.dataset.filterType; if (type === 'article') state.articleFilter = button.dataset.filter; if (type === 'photo') state.photoFilter = button.dataset.filter; if (type === 'anime') state.animeFilter = button.dataset.filter; render(); setView(type === 'article' ? 'articles' : type === 'photo' ? 'photos' : 'anime'); }));
@@ -206,7 +266,7 @@ function bindEvents() {
   document.querySelector('#prevPhoto')?.addEventListener('click', () => stepPhoto(-1)); document.querySelector('#nextPhoto')?.addEventListener('click', () => stepPhoto(1));
   document.querySelector('#backTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
-function bindDynamicEvents() { document.querySelectorAll('.open-article').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.id))); document.querySelectorAll('[data-anime-source]').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.animeSource))); document.querySelectorAll('[data-group-id]').forEach((button) => button.addEventListener('click', () => openPhotoGroup(button.dataset.groupId))); document.querySelectorAll('[data-project-id]').forEach((button) => button.addEventListener('click', () => openProject(button.dataset.projectId))); }
+function bindDynamicEvents() { document.querySelectorAll('.open-article').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.id))); document.querySelectorAll('[data-anime-source]').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.animeSource))); document.querySelectorAll('[data-group-id]').forEach((button) => button.addEventListener('click', () => openPhotoGroup(button.dataset.groupId))); document.querySelectorAll('[data-project-id]').forEach((button) => button.addEventListener('click', () => openProject(button.dataset.projectId))); document.querySelectorAll('[data-music-id]').forEach((button) => button.addEventListener('click', () => selectMusic(button.dataset.musicId))); }
 
 document.addEventListener('keydown', (event) => { if (event.key === 'Tab') { const modal = document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open,.nav-links.open'); if (modal) { const focusables = [...modal.querySelectorAll('button,a,input,[tabindex]:not([tabindex="-1"])')].filter((node) => !node.disabled); if (focusables.length) { const first = focusables[0], last = focusables[focusables.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } } } if (event.key === 'Escape') { document.querySelectorAll('.drawer-backdrop.open,.lightbox.open,.project-modal.open').forEach((node) => closeModal(node.id)); document.querySelector('#navLinks')?.classList.remove('open'); document.body.style.overflow = ''; }  if (event.key === 'ArrowLeft' && document.querySelector('#lightbox.open')) stepPhoto(-1); if (event.key === 'ArrowRight' && document.querySelector('#lightbox.open')) stepPhoto(1); });
 window.addEventListener('scroll', () => { const header = document.querySelector('#siteHeader'); header?.classList.toggle('scrolled', window.scrollY > 30); if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) value.textContent = `${progress}%`; });
