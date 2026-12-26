@@ -140,3 +140,11 @@
 .hero:before,.hero:after,.hero-grid,.hero-orbit,.hero-scroll{pointer-events:none}
 #homeMusic{scroll-margin-top:94px}
 @media(max-width:680px){#homeMusic{scroll-margin-top:84px}}
+
+/* 别在官方 iframe 外面再套圆角裁切：Chromium 下会让指针事件传不进播放器。
+   卡片的圆角照常保留，只取消祖先的 overflow:hidden。 */
+.music-lounge{overflow:visible}
+.music-lounge:before{display:none}
+.music-native{overflow:visible}
+.music-pick{min-width:0}
+@media(max-width:680px){.music-pick-grid{grid-template-columns:minmax(0,1fr)}}
