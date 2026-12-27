@@ -1,22 +1,63 @@
-import { site, quotes } from './data/site.js';
-import { articles } from './data/articles.js';
-import { photos, photoGroups } from './data/photos.js';
-import { projects } from './data/projects.js';
-import { anime } from './data/anime.js';
-import { musicPlaylists, featuredMusic } from './data/music.js';
+import { assetVersion } from './asset-version.js';
 
 const app = document.querySelector('#app');
-const state = { view: 'home', quoteIndex: 0, articleFilter: '全部', articleQuery: '', photoFilter: '全部', animeFilter: '全部', photoGroupId: null, photoIndex: 0, musicTrackId: featuredMusic[0].id };
-const articleFilters = ['全部', ...new Set(articles.map((item) => item.category))];
-const photoFilters = ['全部', ...new Set(photoGroups.map((group) => group.tag))];
-const photoById = new Map(photos.map((item) => [item.id, item]));
-const animeFilters = ['全部', ...new Set(anime.map((item) => item.group))];
-const musicById = new Map(featuredMusic.map((track) => [track.id, track]));
-const playlistById = new Map(musicPlaylists.map((playlist) => [playlist.id, playlist]));
+let site = { eyebrow: 'JIANLI / PERSONAL SPACE', bio: '', avatar: '', nickname: '笺离 Jianli', social: [], tags: [], contacts: {} };
+let quotes = [];
+let articles = [];
+let photos = [];
+let photoGroups = [];
+let projects = [];
+let anime = [];
+let musicPlaylists = [];
+let featuredMusic = [];
+let articleFilters = ['全部'];
+let photoFilters = ['全部'];
+let animeFilters = ['全部'];
+let photoById = new Map();
+let musicById = new Map();
+let playlistById = new Map();
+let playlistTrackCount = 0;
+const state = { view: 'home', quoteIndex: 0, articleFilter: '全部', articleQuery: '', photoFilter: '全部', animeFilter: '全部', photoGroupId: null, photoIndex: 0, musicTrackId: null };
+const loadedData = new Set();
+const routeData = {
+  home: ['site', 'articles', 'photos', 'projects', 'anime', 'music'],
+  articles: ['articles'],
+  photos: ['photos'],
+  projects: ['projects'],
+  anime: ['anime', 'articles'],
+  picks: ['music'],
+};
+
+function rebuildDataIndexes() {
+  articleFilters = ['全部', ...new Set(articles.map((item) => item.category))];
+  photoFilters = ['全部', ...new Set(photoGroups.map((group) => group.tag))];
+  animeFilters = ['全部', ...new Set(anime.map((item) => item.group))];
+  photoById = new Map(photos.map((item) => [item.id, item]));
+  musicById = new Map(featuredMusic.map((track) => [track.id, track]));
+  playlistById = new Map(musicPlaylists.map((playlist) => [playlist.id, playlist]));
+  playlistTrackCount = musicPlaylists.reduce((total, playlist) => total + playlist.count, 0);
+  if (!state.musicTrackId && featuredMusic[0]) state.musicTrackId = featuredMusic[0].id;
+}
+
+async function loadDataForView(view) {
+  const names = routeData[view] || routeData.home;
+  const pending = names.filter((name) => !loadedData.has(name));
+  await Promise.all(pending.map(async (name) => {
+    const module = await import(`./data/${name}.js`);
+    if (name === 'site') ({ site, quotes } = module);
+    if (name === 'articles') ({ articles } = module);
+    if (name === 'photos') ({ photos, photoGroups } = module);
+    if (name === 'projects') ({ projects } = module);
+    if (name === 'anime') ({ anime } = module);
+    if (name === 'music') ({ musicPlaylists, featuredMusic } = module);
+    loadedData.add(name);
+  }));
+  rebuildDataIndexes();
+}
 
 const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const musicEmbedUrl = (track) => `https://i.y.qq.com/n2/m/outchain/player/index.html?songid=${track.id}&songtype=${track.songtype || 0}`;
-const playlistTrackCount = musicPlaylists.reduce((total, playlist) => total + playlist.count, 0);
+const assetUrl = (url) => typeof url === 'string' && url.startsWith('/') ? `${url}${url.includes('?') ? '&' : '?'}v=${assetVersion}` : url;
 const currentMusic = () => musicById.get(state.musicTrackId) || featuredMusic[0];
 
 const icon = (name, size = 17) => {
@@ -47,10 +88,16 @@ const icon = (name, size = 17) => {
 };
 
 const filterButtons = (filters, active, type) => filters.map((filter) => `<button class="filter-pill ${active === filter ? 'active' : ''}" data-filter-type="${type}" data-filter="${filter}" aria-pressed="${active === filter}">${filter}</button>`).join('');
+const highlightText = (value) => {
+  const query = state.articleQuery.trim();
+  if (!query || typeof value !== 'string') return value;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return value.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+};
 const articleCard = (item, compact = false) => `<article class="${compact ? 'article-card' : 'content-card'}">
-  <div class="card-media"><img src="${item.cover}" alt="" loading="lazy"${item.coverPosition ? ` style="object-position:${item.coverPosition}"` : ''} /></div>
+  <div class="card-media"><img src="${assetUrl(item.cover)}" alt="" loading="lazy"${item.coverPosition ? ` style="object-position:${item.coverPosition}"` : ''} /></div>
   <div class="card-copy"><div class="card-meta"><span>${item.category}</span><i></i><span>${item.date}</span></div>
-  <h3>${item.title}</h3><p>${item.excerpt}</p>
+  <h3>${highlightText(item.title)}</h3><p>${highlightText(item.excerpt)}</p>
   <div class="card-bottom"><span>${icon('clock', 12)} ${item.readTime}</span><span>${item.wordCount} 字</span><button class="open-link open-article" data-id="${item.id}">阅读全文 ${icon('arrow', 13)}</button></div></div>
 </article>`;
 
@@ -63,15 +110,20 @@ function header() {
   return `<header class="site-header on-hero" id="siteHeader"><div class="nav-wrap">
     <button class="brand" data-view="home" aria-label="回到首页"><span class="brand-mark">笺</span><span>笺离 <small>JIANLI SPACE</small></span></button>
     <nav class="nav-links" id="navLinks" aria-label="主导航">${links.map(([id, label]) => `<button class="nav-link ${id === 'home' ? 'active' : ''}" data-view="${id}">${label}</button>`).join('')}</nav>
-    <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="切换主题">${icon('moon')}</button><button class="icon-btn menu-btn" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</button></div>
+    <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="切换主题">${icon('moon')}</button><button class="icon-btn menu-btn" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu" aria-haspopup="dialog">${icon('menu')}</button></div>
   </div></header>`;
 }
 
+function mobileMenu() {
+  const links = [['home', '首页'], ['articles', '文章'], ['photos', '光影记录'], ['projects', '作品'], ['anime', '番剧'], ['picks', '好物']];
+  return `<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-labelledby="mobileMenuTitle" hidden><div class="mobile-menu-panel"><div class="mobile-menu-head"><div><span class="section-kicker">JIANLI SPACE</span><h2 id="mobileMenuTitle">去哪里坐一会儿</h2></div><button class="icon-btn" id="mobileMenuClose" aria-label="关闭菜单">${icon('close')}</button></div><nav class="mobile-menu-links" aria-label="移动端主导航">${links.map(([id, label]) => `<button class="mobile-menu-link nav-link ${id === state.view ? 'active' : ''}" data-view="${id}"><span>${label}</span><span aria-hidden="true">↗</span></button>`).join('')}</nav><div class="mobile-menu-foot"><span>主题</span><button class="theme-choice" id="mobileThemeToggle" type="button">${icon('moon', 16)}<span>切换明暗</span></button></div></div></div>`;
+}
+
 function hero() {
-    return `<section class="hero" id="top"><div class="hero-grid"></div><div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div><h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1><p class="hero-intro">${site.bio}</p><div class="hero-cta"><button class="btn btn-primary" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button><a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a><button class="btn btn-ghost" data-scroll="homeMusic">${icon('music', 16)} 听一首</button></div><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div><div class="quote-card"><div class="quote-label">${icon("quote", 14)} 座右铭 / MOTTO</div><p id="quoteText">${quotes[0]}</p><button id="newQuote">换一句 ${icon("spark", 12)}</button></div></div><div class="hero-stage"><div class="hero-orbit"></div><div class="hero-card"><div class="hero-card-img"><img src="${site.avatar}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div><div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div></div><div class="hero-scroll"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve"></div></section>`;
+    return `<section class="hero" id="top"><div class="hero-grid"></div><div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div><h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1><p class="hero-intro">${site.bio}</p><div class="hero-cta"><button class="btn btn-primary" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button><a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a><button class="btn btn-ghost" data-scroll="homeMusic">${icon('music', 16)} 听一首</button></div><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div><div class="quote-card"><div class="quote-label">${icon("quote", 14)} 座右铭 / MOTTO</div><p id="quoteText">${quotes[0]}</p><button id="newQuote">换一句 ${icon("spark", 12)}</button></div></div><div class="hero-stage"><div class="hero-orbit"></div><div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div><div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div></div><div class="hero-scroll"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve"></div></section>`;
 }
 function sidebar() {
-  return `<aside class="sidebar"><div class="profile-card"><div class="avatar"><img src="${site.avatar}" alt="${site.nickname}" /></div><h3>${site.nickname}</h3><p>${site.bio}</p><div class="profile-actions"><button class="btn btn-primary" data-view="projects">看作品</button><a class="btn btn-ghost" href="${site.social.find((item) => item.icon === 'mail')?.href || '#/home'}">联系</a></div><div class="social-row">${site.social.map((item) => `<a href="${item.href}" target="_blank" rel="noreferrer" aria-label="${item.label}">${icon(item.icon, 15)}</a>`).join('')}</div><div class="stats-grid">${[{value:articles.length,label:"文章"},{value:photos.length,label:"光影"},{value:projects.length,label:"作品"},{value:anime.length,label:"番剧"}].map((stat) => `<div class="stat"><b>${String(stat.value).padStart(2,"0")}</b><span>${stat.label}</span></div>`).join("")}</div></div><div class="side-card"><div class="side-heading">最近更新 <span>RECENT</span></div><div class="update-list">${articles.slice(0, 3).map((item) => `<div class="update-item"><b>${item.title}</b><i class="update-dot"></i><span>${item.date} · ${item.category}</span></div>`).join('')}</div></div><div class="side-card"><div class="side-heading">标签云 <span>TOPICS</span></div><div class="tag-cloud">${site.tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="side-card contact-card"><div class="side-heading">直接联系 <span>CONTACT</span></div><div class="contact-list"><span>抖音 <b>${site.contacts.douyinName}</b></span><span>抖音号 <b>${site.contacts.douyinId}</b></span><span>QQ <b>${site.contacts.qq}</b></span><span>微信 <b>${site.contacts.wechat}</b></span></div></div></aside>`;
+  return `<aside class="sidebar"><div class="profile-card"><div class="avatar"><img src="${assetUrl(site.avatar)}" alt="${site.nickname}" /></div><h3>${site.nickname}</h3><p>${site.bio}</p><div class="profile-actions"><button class="btn btn-primary" data-view="projects">看作品</button><a class="btn btn-ghost" href="${site.social.find((item) => item.icon === 'mail')?.href || '#/home'}">联系</a></div><div class="social-row">${site.social.map((item) => `<a href="${item.href}" target="_blank" rel="noreferrer" aria-label="${item.label}">${icon(item.icon, 15)}</a>`).join('')}</div><div class="stats-grid">${[{value:articles.length,label:"文章"},{value:photos.length,label:"光影"},{value:projects.length,label:"作品"},{value:anime.length,label:"番剧"}].map((stat) => `<div class="stat"><b>${String(stat.value).padStart(2,"0")}</b><span>${stat.label}</span></div>`).join("")}</div></div><div class="side-card"><div class="side-heading">最近更新 <span>RECENT</span></div><div class="update-list">${articles.slice(0, 3).map((item) => `<div class="update-item"><b>${item.title}</b><i class="update-dot"></i><span>${item.date} · ${item.category}</span></div>`).join('')}</div></div><div class="side-card"><div class="side-heading">标签云 <span>TOPICS</span></div><div class="tag-cloud">${site.tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="side-card contact-card"><div class="side-heading">直接联系 <span>CONTACT</span></div><div class="contact-list"><span>抖音 <b>${site.contacts.douyinName}</b></span><span>抖音号 <b>${site.contacts.douyinId}</b></span><span>QQ <b>${site.contacts.qq}</b></span><span>微信 <b>${site.contacts.wechat}</b></span></div></div></aside>`;
 }
 
 function features() {
@@ -81,7 +133,7 @@ function features() {
     { label: 'FROM THE NOTEBOOK', title: '《末日三问》的毁灭美学', text: '十二集只写一个人，也够了。', image: articles[1].cover, color: '#d5c99e', view: 'articles' },
     { label: '2022 / TOP 1', title: annualPick.title, text: '从日志里翻出来的年度第一，也是我的推荐番剧。', image: '/images/anime/banners/bocchi.webp', color: '#e4b8c1', view: 'anime' }
   ];
-  return `<div class="feature-grid">${featureItems.map((item) => `<button class="feature" style="--feature-image:url('${item.image}');--feature-color:${item.color}" data-feature-view="${item.view}"><span class="feature-tag">${item.label}</span><span class="feature-arrow">${icon('arrow', 14)}</span><div class="feature-body"><h3>${item.title}</h3><p>${item.text}</p></div></button>`).join('')}</div>`;
+  return `<div class="feature-grid">${featureItems.map((item) => `<button class="feature" style="--feature-image:url('${assetUrl(item.image)}');--feature-color:${item.color}" data-feature-view="${item.view}"><span class="feature-tag">${item.label}</span><span class="feature-arrow">${icon('arrow', 14)}</span><div class="feature-body"><h3>${item.title}</h3><p>${item.text}</p></div></button>`).join('')}</div>`;
 }
 
 function musicLounge() {
@@ -91,13 +143,13 @@ function musicLounge() {
   return `<section class="music-lounge" id="homeMusic" aria-labelledby="homeMusicHeading">
     <div class="music-lounge-head"><div><div class="section-kicker">NOW PLAYING · FROM MY PLAYLISTS</div><h2 class="section-title" id="homeMusicHeading">耳机里，最近常听。</h2><p class="section-sub">从三份自建歌单里挑了 ${featuredMusic.length} 首。点歌名切换，再按官方播放器的 ▶ 就能听；标「完整」的可整首放，标「试听」的由 QQ 音乐提供约 60 秒试听。</p></div><span class="music-lounge-count">${featuredMusic.length} 首精选</span></div>
     <div class="music-player-card">
-      <div class="music-art"><img id="musicArt" src="${track.cover}" alt="${track.album} · ${track.title} 的专辑封面" width="500" height="500" loading="lazy" /></div>
+      <div class="music-art"><img id="musicArt" src="${assetUrl(track.cover)}" alt="${track.album} · ${track.title} 的专辑封面" width="500" height="500" loading="lazy" /></div>
       <div class="music-player-copy">
         <div class="music-now-line"><span class="music-from" id="musicFrom">${track.playlist} · 自建歌单</span><span class="music-mode${track.full ? ' is-full' : ' is-preview'}" id="musicMode">${track.full ? '完整可听' : '官方试听'}</span></div>
         <h3 id="musicTitle" aria-live="polite">${track.title}</h3>
         <p class="music-artist" id="musicArtist">${track.artists.join(' / ')}</p>
         <div class="music-native"><iframe id="musicFrame" src="${musicEmbedUrl(track)}" title="QQ 音乐官方播放器：${track.title}" loading="lazy" allow="autoplay"></iframe></div>
-        <p class="music-source">QQ 音乐官方外链播放器。 <a id="musicPlaylistLink" href="${playlist.shareUrl}" target="_blank" rel="noopener noreferrer">打开《${playlist.title}》完整歌单 ↗</a></p>
+        <p class="music-source">QQ 音乐官方外链播放器。 <span class="preview-note" id="musicPreviewNote">${track.full ? '完整曲目可播放整首。' : '官方试听约 60 秒，达到试听上限后会自动停止。'}</span> <a id="musicPlaylistLink" href="${playlist.shareUrl}" target="_blank" rel="noopener noreferrer">打开《${playlist.title}》完整歌单 ↗</a></p>
       </div>
     </div>
     <div class="music-pick-grid" role="group" aria-label="精选试听曲目">${tracks}</div>
@@ -130,7 +182,7 @@ function photosView() {
   const cards = groups.map((group, index) => {
     const preview = group.preview.map((id) => photoById.get(id));
     return `<button class="memory-group" data-group-id="${group.id}" aria-label="打开《${group.title}》，这一组共 ${group.items.length} 张">
-      <span class="memory-collage ${group.layout} count-${preview.length}">${preview.map((item) => `<img class="memory-shot" src="${item.image}" alt="" loading="lazy" width="${item.width}" height="${item.height}" />`).join('')}<span class="memory-count">${group.items.length} 张</span></span>
+      <span class="memory-collage ${group.layout} count-${preview.length}">${preview.map((item) => `<img class="memory-shot" src="${assetUrl(item.image)}" alt="" loading="lazy" width="${item.width}" height="${item.height}" />`).join('')}<span class="memory-count">${group.items.length} 张</span></span>
       <span class="memory-caption"><span class="memory-index">${String(index + 1).padStart(2, '0')}</span><span class="memory-title">${group.title}</span><span class="memory-arrow">${icon('arrow', 15)}</span></span>
     </button>`;
   }).join('');
@@ -139,12 +191,12 @@ function photosView() {
 function filteredPhotoGroups() { return photoGroups.filter((group) => state.photoFilter === '全部' || group.tag === state.photoFilter); }
 
 function projectsView() {
-  return `<div class="page-view" id="projectsView"><div class="page-inner">${pageHeader('03 / PROJECTS', '做一点有用的东西，<br><em>也做一点喜欢的。</em>', '从桌面工具到插件，再到还在成长的视觉实验。这些项目是我和世界保持连接的方式。')}<div class="project-stack">${projects.map((item) => `<article class="project-card"><div class="project-cover"><img src="${item.cover}" alt="" loading="lazy" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.short}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div><button class="project-open" data-project-id="${item.id}" aria-label="查看${item.title}详情">${icon('arrow', 15)}</button></div></div></article>`).join('')}</div></div></div>`;
+  return `<div class="page-view" id="projectsView"><div class="page-inner">${pageHeader('03 / PROJECTS', '做一点有用的东西，<br><em>也做一点喜欢的。</em>', '从桌面工具到插件，再到还在成长的视觉实验。这些项目是我和世界保持连接的方式。')}<div class="project-stack">${projects.map((item) => `<article class="project-card"><div class="project-cover"><img src="${assetUrl(item.cover)}" alt="" loading="lazy" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.short}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div><button class="project-open" data-project-id="${item.id}" aria-label="查看${item.title}详情">${icon('arrow', 15)}</button></div></div></article>`).join('')}</div></div></div>`;
 }
 
 function animeView() {
   const list = anime.filter((item) => state.animeFilter === '全部' || item.group === state.animeFilter);
-  return `<div class="page-view" id="animeView"><div class="page-inner">${pageHeader('04 / ANIME', '我的推荐番剧，<br><em>都藏在日志里。</em>', '这里的每一部，都在我 2020 年以后写的日志里出现过。认真写过的放在前面；顺带提到的、只在引文里路过的，也都如实收着。')}<div class="toolbar"><div class="filter-row">${filterButtons(animeFilters, state.animeFilter, 'anime')}</div><span class="drawer-meta">${list.length} / ${anime.length} 部 · from the logs</span></div><div class="anime-grid">${list.map((item) => `<article class="anime-card"><div class="anime-cover"><img src="${item.cover}" alt="" loading="lazy" title="${item.originalTitle}" /><span class="anime-badge ${item.tone}">${item.groupShort}</span></div><div class="anime-body"><div class="anime-meta"><span>${item.year}</span><i></i><span>${item.format}</span></div><h3 title="${item.originalTitle}">${item.title}</h3><p>${item.note}</p><div class="anime-foot"><span class="anime-genre">收录于日志</span><button class="anime-source" data-anime-source="${item.sourceId}" aria-label="阅读提到《${item.title}》的日志">读日志 ${icon('arrow', 12)}</button></div></div></article>`).join('')}</div></div></div>`;
+  return `<div class="page-view" id="animeView"><div class="page-inner">${pageHeader('04 / ANIME', '我的推荐番剧，<br><em>都藏在日志里。</em>', '这里的每一部，都在我 2020 年以后写的日志里出现过。认真写过的放在前面；顺带提到的、只在引文里路过的，也都如实收着。')}<div class="toolbar"><div class="filter-row">${filterButtons(animeFilters, state.animeFilter, 'anime')}</div><span class="drawer-meta">${list.length} / ${anime.length} 部 · from the logs</span></div><div class="anime-grid">${list.map((item) => `<article class="anime-card"><div class="anime-cover"><img src="${assetUrl(item.cover)}" alt="" loading="lazy" title="${item.originalTitle}" /><span class="anime-badge ${item.tone}">${item.groupShort}</span></div><div class="anime-body"><div class="anime-meta"><span>${item.year}</span><i></i><span>${item.format}</span></div><h3 title="${item.originalTitle}">${item.title}</h3><p>${item.note}</p><div class="anime-foot"><span class="anime-genre">收录于日志</span><button class="anime-source" data-anime-source="${item.sourceId}" aria-label="阅读提到《${item.title}》的日志">读日志 ${icon('arrow', 12)}</button></div></div></article>`).join('')}</div></div></div>`;
 }
 
 function picksView() {
@@ -154,7 +206,7 @@ function picksView() {
     const tags = playlist.tags.length ? `<div class="music-playlist-tags">${playlist.tags.map((tag) => `<span>#${tag}</span>`).join('')}</div>` : '';
     return `<article class="music-playlist-card" id="playlist-${playlist.id}">
       <div class="music-playlist-top">
-        <div class="music-playlist-cover"><img src="${playlist.cover}" alt="QQ 音乐自建歌单《${playlist.title}》封面" width="500" height="500" loading="lazy" /><span class="music-playlist-index">${String(index + 1).padStart(2, '0')}</span></div>
+        <div class="music-playlist-cover"><img src="${assetUrl(playlist.cover)}" alt="QQ 音乐自建歌单《${playlist.title}》封面" width="500" height="500" loading="lazy" /><span class="music-playlist-index">${String(index + 1).padStart(2, '0')}</span></div>
         <div class="music-playlist-info">
           <span class="music-playlist-kicker">QQ 音乐 · 自建歌单</span>
           <h2>${playlist.title}</h2>
@@ -179,20 +231,58 @@ function floatingTools() {
 }
 function footer() { return `<footer class="site-footer"><div class="footer-inner"><span>笺离的个人空间 · JIANLI SPACE</span><span>把喜欢的事，做成自己的风景。 © 2026</span><span>Made slowly, updated often.</span></div></footer>`; }
 
-function render() {
-  app.innerHTML = `<a class="skip-link" href="#homeContent">跳到主要内容</a>${header()}<main>${homeView()}${articlesView()}${photosView()}${projectsView()}${animeView()}${picksView()}</main>${footer()}${modals()}${floatingTools()}`;
+const viewFactories = { home: homeView, articles: articlesView, photos: photosView, projects: projectsView, anime: animeView, picks: picksView };
+let renderSequence = 0;
+
+async function renderCurrentView() {
+  const sequence = ++renderSequence;
+  await loadDataForView(state.view);
+  if (sequence !== renderSequence) return;
+  const main = document.querySelector('#mainContent');
+  const factory = viewFactories[state.view] || homeView;
+  if (!main) return;
+  main.innerHTML = factory();
+  main.querySelector('.page-view')?.classList.add('active');
+  bindCurrentViewEvents();
+}
+
+async function render() {
+  app.innerHTML = `<a class="skip-link" href="#homeContent">跳到主要内容</a>${header()}${mobileMenu()}<main id="mainContent"></main>${footer()}${modals()}${floatingTools()}`;
   bindEvents();
+  await renderCurrentView();
   updateThemeIcons();
 }
 
-function setView(view, updateHash = true) {
+let menuTrigger = null;
+function openMobileMenu() {
+  const menu = document.querySelector('#mobileMenu');
+  if (!menu) return;
+  menuTrigger = document.querySelector('#menuToggle');
+  menu.hidden = false;
+  requestAnimationFrame(() => menu.classList.add('open'));
+  document.body.style.overflow = 'hidden';
+  document.querySelector('#menuToggle')?.setAttribute('aria-expanded', 'true');
+  menu.querySelector('.mobile-menu-link')?.focus({ preventScroll: true });
+}
+function closeMobileMenu({ restore = true } = {}) {
+  const menu = document.querySelector('#mobileMenu');
+  if (!menu) return;
+  menu.classList.remove('open');
+  menu.hidden = true;
+  document.body.style.overflow = '';
+  document.querySelector('#menuToggle')?.setAttribute('aria-expanded', 'false');
+  if (restore) menuTrigger?.focus({ preventScroll: true });
+  menuTrigger = null;
+}
+async function setView(view, updateHash = true) {
+  if (!viewFactories[view]) return;
+  document.querySelectorAll('.drawer-backdrop.open,.lightbox.open,.project-modal.open').forEach((node) => node.classList.remove('open'));
+  lastTrigger = null;
   state.view = view;
-  document.querySelectorAll('.page-view').forEach((node) => node.classList.toggle('active', node.id === `${view}View`));
+  renderCurrentView();
   document.querySelectorAll('.nav-link').forEach((node) => node.classList.toggle('active', node.dataset.view === view));
   document.querySelector('#siteHeader')?.classList.toggle('on-hero', view === 'home' && window.scrollY < 50);
-  document.querySelector('#navLinks')?.classList.remove('open');
-  document.querySelector('#menuToggle')?.setAttribute('aria-expanded', 'false');
-  document.body.style.overflow = '';
+  closeMobileMenu({ restore: false });
   if (updateHash && location.hash !== `#/${view}`) history.pushState(null, '', `#/${view}`);
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
@@ -204,7 +294,7 @@ function updateThemeIcons() {
 function toggleTheme() { const root = document.documentElement; const next = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.classList.add('theme-switching'); root.dataset.theme = next; localStorage.setItem('jianli-theme', next); updateThemeIcons(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching'))); }
 function articleBlock(block) {
   if (block.type === 'paragraph') return `<p>${block.text}</p>`;
-  if (block.type === 'image') return `<figure class="article-figure"><img src="${block.src}" alt="${block.alt}" loading="lazy" />${block.caption ? `<figcaption>${block.caption}</figcaption>` : ''}</figure>`;
+  if (block.type === 'image') return `<figure class="article-figure"><img src="${assetUrl(block.src)}" alt="${block.alt}" loading="lazy" />${block.caption ? `<figcaption>${block.caption}</figcaption>` : ''}</figure>`;
   if (block.type === 'verse') return `<div class="article-verse">${block.lines.map((line) => `<p class="verse-line">${line}</p>`).join('')}</div>`;
   if (block.type === 'quote') return `<blockquote>${block.text}</blockquote>`;
   return '';
@@ -220,7 +310,7 @@ function openArticle(id) {
   const toc = sections.filter((section) => section.heading).map((section) => `<a href="#article-section-${sections.indexOf(section)}">${section.heading}</a>`).join('');
   const body = sections.map((section, index) => `<section class="reader-section" id="article-section-${index}">${section.heading ? `<h3 class="reader-heading level-${section.level || 2}">${section.heading}</h3>` : ''}${section.blocks.map(articleBlock).join('')}</section>`).join('');
   const tags = (item.tags || []).map((tag) => `<span>#${tag}</span>`).join('');
-  document.querySelector('#articleDrawerContent').innerHTML = `<div class="drawer-meta">${item.category} · ${item.date} · ${item.readTime} · ${item.wordCount || '—'} 字</div><h2>${item.title}</h2><p class="section-sub">${item.excerpt}</p><div class="article-tags">${tags}</div><div class="reader-layout"><aside class="reader-toc"><strong>目录</strong>${toc}</aside><div class="reader-main"><div class="drawer-cover"><img src="${item.cover}" alt="${item.title}"${item.coverPosition ? ` style="object-position:${item.coverPosition}"` : ''} /></div><div class="article-body">${body}</div><div class="article-source"><p>${item.editionNote || ''}</p><a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">QQ空间原文 · ${item.sourceDate} ${icon('external', 12)}</a></div></div></div>`;
+  document.querySelector('#articleDrawerContent').innerHTML = `<div class="drawer-meta">${item.category} · ${item.date} · ${item.readTime} · ${item.wordCount || '—'} 字</div><h2>${item.title}</h2><p class="section-sub">${item.excerpt}</p><div class="article-tags">${tags}</div><div class="reader-layout"><aside class="reader-toc"><strong>目录</strong>${toc}</aside><div class="reader-main"><div class="drawer-cover"><img src="${assetUrl(item.cover)}" alt="${item.title}"${item.coverPosition ? ` style="object-position:${item.coverPosition}"` : ''} /></div><div class="article-body">${body}</div><div class="article-source"><p>${item.editionNote || ''}</p><a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">QQ空间原文 · ${item.sourceDate} ${icon('external', 12)}</a></div></div></div>`;
   document.querySelectorAll('.reader-toc a').forEach((link) => link.addEventListener('click', (event) => {
     event.preventDefault();
     const target = document.querySelector(link.getAttribute('href'));
@@ -233,23 +323,24 @@ function openPhotoGroup(id) { const group = photoGroups.find((entry) => entry.id
 function showPhoto() {
   const group = photoGroups.find((entry) => entry.id === state.photoGroupId); if (!group) return;
   const item = photoById.get(group.items[state.photoIndex]); if (!item) return;
-  const image = document.querySelector('#lightboxImage'); image.src = item.full; image.alt = item.alt;
-  const large = document.querySelector('#lightboxOriginal'); large.href = item.full; large.title = `查看高清大图 · 原图 ${item.width} × ${item.height} 像素`;
+  const image = document.querySelector('#lightboxImage'); image.src = assetUrl(item.full); image.alt = item.alt;
+  const large = document.querySelector('#lightboxOriginal'); large.href = assetUrl(item.full); large.title = `查看高清大图 · 原图 ${item.width} × ${item.height} 像素`;
   document.querySelector('#lightboxCaption').textContent = `${group.title} · ${state.photoIndex + 1} / ${group.items.length}`;
 }
 function stepPhoto(direction) { const group = photoGroups.find((entry) => entry.id === state.photoGroupId); if (!group) return; state.photoIndex = (state.photoIndex + direction + group.items.length) % group.items.length; showPhoto(); }
-function openProject(id) { const item = projects.find((project) => project.id === id); if (!item) return; const links = (item.links || []).map((link) => `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label} ${icon('external', 12)}</a>`).join(''); document.querySelector('#projectModalContent').innerHTML = `<div class="project-cover"><img src="${item.cover}" alt="" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.description}</p><p class="media-note">${item.mediaNote}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div>${links}</div></div>`; rememberTrigger(); document.querySelector('#projectModal').classList.add('open'); document.body.style.overflow = 'hidden'; focusModal('projectModal'); }
+function openProject(id) { const item = projects.find((project) => project.id === id); if (!item) return; const links = (item.links || []).map((link) => `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label} ${icon('external', 12)}</a>`).join(''); document.querySelector('#projectModalContent').innerHTML = `<div class="project-cover"><img src="${assetUrl(item.cover)}" alt="" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.description}</p><p class="media-note">${item.mediaNote}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div>${links}</div></div>`; rememberTrigger(); document.querySelector('#projectModal').classList.add('open'); document.body.style.overflow = 'hidden'; focusModal('projectModal'); }
 function closeModal(id) { document.querySelector(`#${id}`)?.classList.remove('open'); if (!document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open')) { document.body.style.overflow = ''; if (lastTrigger) { lastTrigger.focus({ preventScroll: true }); lastTrigger = null; } } }
 function selectMusic(id) {
   const track = musicById.get(id); if (!track) return;
   const playlist = playlistById.get(track.playlistId); if (!playlist) return;
   state.musicTrackId = id;
-  const art = document.querySelector('#musicArt'); if (art) { art.src = track.cover; art.alt = `${track.album} · ${track.title} 的专辑封面`; }
+  const art = document.querySelector('#musicArt'); if (art) { art.src = assetUrl(track.cover); art.alt = `${track.album} · ${track.title} 的专辑封面`; }
   const title = document.querySelector('#musicTitle'); if (title) title.textContent = track.title;
   const artist = document.querySelector('#musicArtist'); if (artist) artist.textContent = track.artists.join(' / ');
   const from = document.querySelector('#musicFrom'); if (from) from.textContent = `${track.playlist} · 自建歌单`;
   const mode = document.querySelector('#musicMode'); if (mode) { mode.textContent = track.full ? '完整可听' : '官方试听'; mode.className = `music-mode ${track.full ? 'is-full' : 'is-preview'}`; }
   const frame = document.querySelector('#musicFrame'); if (frame) { frame.title = `QQ 音乐官方播放器：${track.title}`; frame.src = musicEmbedUrl(track); }
+  const note = document.querySelector('#musicPreviewNote'); if (note) note.textContent = track.full ? '完整曲目可播放整首。' : '官方试听约 60 秒，达到试听上限后会自动停止。';
   const link = document.querySelector('#musicPlaylistLink'); if (link) { link.href = playlist.shareUrl; link.textContent = `打开《${playlist.title}》完整歌单 ↗`; }
   document.querySelectorAll('#homeMusic .music-pick').forEach((button) => { const active = button.dataset.musicId === id; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
 }
@@ -257,13 +348,12 @@ function selectMusic(id) {
 function bindEvents() {
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelector('#themeToggle')?.addEventListener('click', toggleTheme); document.querySelector('#floatingTheme')?.addEventListener('click', toggleTheme);
-  document.querySelector('#menuToggle')?.addEventListener('click', () => { const menu = document.querySelector('#navLinks'); const open = menu.classList.toggle('open'); document.body.style.overflow = open ? 'hidden' : ''; document.querySelector('#menuToggle')?.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('button')?.focus(); });
+  document.querySelector('#menuToggle')?.addEventListener('click', () => { if (document.querySelector('#mobileMenu')?.classList.contains('open')) closeMobileMenu(); else openMobileMenu(); });
+  document.querySelector('#mobileMenuClose')?.addEventListener('click', () => closeMobileMenu());
+  document.querySelector('#mobileMenu')?.addEventListener('click', (event) => { if (event.target.id === 'mobileMenu') closeMobileMenu(); });
+  document.querySelector('#mobileThemeToggle')?.addEventListener('click', toggleTheme);
   document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   document.querySelector('#newQuote')?.addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % quotes.length; const node = document.querySelector('#quoteText'); if (!node) return; node.textContent = quotes[state.quoteIndex]; node.classList.remove('quote-refresh'); void node.offsetWidth; node.classList.add('quote-refresh'); });
-  document.querySelector('#articleSearch')?.addEventListener('input', (event) => { state.articleQuery = event.target.value; document.querySelector('#articleGrid').innerHTML = articleGridContent(); bindDynamicEvents(); });
-  document.querySelectorAll('[data-filter-type]').forEach((button) => button.addEventListener('click', () => { const type = button.dataset.filterType; if (type === 'article') state.articleFilter = button.dataset.filter; if (type === 'photo') state.photoFilter = button.dataset.filter; if (type === 'anime') state.animeFilter = button.dataset.filter; render(); setView(type === 'article' ? 'articles' : type === 'photo' ? 'photos' : 'anime'); }));
-  document.querySelectorAll('[data-feature-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.featureView)));
-  bindDynamicEvents();
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => closeModal(button.dataset.close)));
   document.querySelector('#articleDrawer')?.addEventListener('click', (event) => { if (event.target.id === 'articleDrawer') closeModal('articleDrawer'); });
   document.querySelector('#lightbox')?.addEventListener('click', (event) => { if (event.target.id === 'lightbox') closeModal('lightbox'); });
@@ -271,16 +361,24 @@ function bindEvents() {
   document.querySelector('#prevPhoto')?.addEventListener('click', () => stepPhoto(-1)); document.querySelector('#nextPhoto')?.addEventListener('click', () => stepPhoto(1));
   document.querySelector('#backTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
-function bindDynamicEvents() { document.querySelectorAll('[data-reset-articles]').forEach((button) => button.addEventListener('click', () => { state.articleQuery = ''; state.articleFilter = '全部'; render(); setView('articles'); })); document.querySelectorAll('.open-article').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.id))); document.querySelectorAll('[data-anime-source]').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.animeSource))); document.querySelectorAll('[data-group-id]').forEach((button) => button.addEventListener('click', () => openPhotoGroup(button.dataset.groupId))); document.querySelectorAll('[data-project-id]').forEach((button) => button.addEventListener('click', () => openProject(button.dataset.projectId))); document.querySelectorAll('[data-music-id]').forEach((button) => button.addEventListener('click', () => selectMusic(button.dataset.musicId))); }
+function bindCurrentViewEvents() {
+  document.querySelectorAll('#mainContent [data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+  document.querySelectorAll('#mainContent [data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
+  document.querySelector('#articleSearch')?.addEventListener('input', (event) => { state.articleQuery = event.target.value; const grid = document.querySelector('#articleGrid'); if (grid) grid.innerHTML = articleGridContent(); bindDynamicEvents(); });
+  document.querySelectorAll('[data-filter-type]').forEach((button) => button.addEventListener('click', () => { const type = button.dataset.filterType; if (type === 'article') state.articleFilter = button.dataset.filter; if (type === 'photo') state.photoFilter = button.dataset.filter; if (type === 'anime') state.animeFilter = button.dataset.filter; renderCurrentView(); }));
+  document.querySelectorAll('[data-feature-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.featureView)));
+  bindDynamicEvents();
+}
+function bindDynamicEvents() { document.querySelectorAll('[data-reset-articles]').forEach((button) => button.addEventListener('click', () => { state.articleQuery = ''; state.articleFilter = '全部'; renderCurrentView(); })); document.querySelectorAll('.open-article').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.id))); document.querySelectorAll('[data-anime-source]').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.animeSource))); document.querySelectorAll('[data-group-id]').forEach((button) => button.addEventListener('click', () => openPhotoGroup(button.dataset.groupId))); document.querySelectorAll('[data-project-id]').forEach((button) => button.addEventListener('click', () => openProject(button.dataset.projectId))); document.querySelectorAll('[data-music-id]').forEach((button) => button.addEventListener('click', () => selectMusic(button.dataset.musicId))); }
 
-document.addEventListener('keydown', (event) => { if (event.key === 'Tab') { const modal = document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open,.nav-links.open'); if (modal) { const focusables = [...modal.querySelectorAll('button,a,input,[tabindex]:not([tabindex="-1"])')].filter((node) => !node.disabled); if (focusables.length) { const first = focusables[0], last = focusables[focusables.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } } } if (event.key === 'Escape') { document.querySelectorAll('.drawer-backdrop.open,.lightbox.open,.project-modal.open').forEach((node) => closeModal(node.id)); document.querySelector('#navLinks')?.classList.remove('open'); document.querySelector('#menuToggle')?.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }  if (event.key === 'ArrowLeft' && document.querySelector('#lightbox.open')) stepPhoto(-1); if (event.key === 'ArrowRight' && document.querySelector('#lightbox.open')) stepPhoto(1); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Tab') { const modal = document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open,.mobile-menu.open'); if (modal) { const focusables = [...modal.querySelectorAll('button,a,input,[tabindex]:not([tabindex="-1"])')].filter((node) => !node.disabled && node.offsetParent !== null); if (focusables.length) { const first = focusables[0], last = focusables[focusables.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } } } if (event.key === 'Escape') { document.querySelectorAll('.drawer-backdrop.open,.lightbox.open,.project-modal.open').forEach((node) => closeModal(node.id)); closeMobileMenu(); } if (event.key === 'ArrowLeft' && document.querySelector('#lightbox.open')) stepPhoto(-1); if (event.key === 'ArrowRight' && document.querySelector('#lightbox.open')) stepPhoto(1); });
 let scrollQueued = false;
 window.addEventListener('scroll', () => { if (scrollQueued) return; scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; const header = document.querySelector('#siteHeader'); header?.classList.toggle('scrolled', window.scrollY > 30); if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) value.textContent = `${progress}%`; }); }, { passive: true });
 
 const savedTheme = localStorage.getItem('jianli-theme'); if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
-render();
 const initialView = location.hash.startsWith('#/') ? location.hash.slice(2) : 'home';
-if (['home','articles','photos','projects','anime','picks'].includes(initialView)) setView(initialView, false);
+if (['home','articles','photos','projects','anime','picks'].includes(initialView)) state.view = initialView;
+await render();
 window.addEventListener('hashchange', () => {
   if (!location.hash.startsWith('#/')) return;
   const next = location.hash.slice(2);
