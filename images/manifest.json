@@ -1,5 +1,5 @@
 {
-  "version": "375975ef24b8",
+  "version": "313a9c58c974",
   "cachePolicy": "query-versioned",
   "files": [
     {
@@ -1056,6 +1056,11 @@
       "path": "project3.svg",
       "bytes": 1095,
       "sha256": "730c6633d5c8b2b4687709167d1598aaeca59d5420532b1aad9814ea6c842d8d"
+    },
+    {
+      "path": "project4-tool.jpg",
+      "bytes": 265744,
+      "sha256": "8334ab557c4427135979e07ef9fd3339b5ac544e0e5a027862cb76a9c54518cd"
     },
     {
       "path": "sea.svg",

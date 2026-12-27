@@ -120,7 +120,7 @@ function mobileMenu() {
 }
 
 function hero() {
-    return `<section class="hero" id="top"><div class="hero-grid"></div><div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div><h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1><p class="hero-intro">${site.bio}</p><div class="hero-cta"><button class="btn btn-primary" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button><a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a><button class="btn btn-ghost" data-scroll="homeMusic">${icon('music', 16)} 听一首</button></div><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div><div class="quote-card"><div class="quote-label">${icon("quote", 14)} 座右铭 / MOTTO</div><p id="quoteText">${quotes[0]}</p><button id="newQuote">换一句 ${icon("spark", 12)}</button></div></div><div class="hero-stage"><div class="hero-orbit"></div><div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div><div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div></div><div class="hero-scroll"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve"></div></section>`;
+    return `<section class="hero" id="top"><div class="hero-grid"></div><div class="hero-lights" aria-hidden="true"><i class="hero-light hero-light-a"></i><i class="hero-light hero-light-b"></i><i class="hero-light hero-light-c"></i></div><div class="hero-inner"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div><h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1><p class="hero-intro">${site.bio}</p><div class="hero-cta"><button class="btn btn-primary" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button><a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a><button class="btn btn-ghost" data-scroll="homeMusic">${icon('music', 16)} 听一首</button></div><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div><div class="quote-card"><div class="quote-label">${icon("quote", 14)} 座右铭 / MOTTO</div><p id="quoteText">${quotes[0]}</p><button id="newQuote">换一句 ${icon("spark", 12)}</button></div></div><div class="hero-stage"><div class="hero-orbit"></div><div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div><div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div></div><div class="hero-scroll"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve"></div></section>`;
 }
 function sidebar() {
   return `<aside class="sidebar"><div class="profile-card"><div class="avatar"><img src="${assetUrl(site.avatar)}" alt="${site.nickname}" /></div><h3>${site.nickname}</h3><p>${site.bio}</p><div class="profile-actions"><button class="btn btn-primary" data-view="projects">看作品</button><a class="btn btn-ghost" href="${site.social.find((item) => item.icon === 'mail')?.href || '#/home'}">联系</a></div><div class="social-row">${site.social.map((item) => `<a href="${item.href}" target="_blank" rel="noreferrer" aria-label="${item.label}">${icon(item.icon, 15)}</a>`).join('')}</div><div class="stats-grid">${[{value:articles.length,label:"文章"},{value:photos.length,label:"光影"},{value:projects.length,label:"作品"},{value:anime.length,label:"番剧"}].map((stat) => `<div class="stat"><b>${String(stat.value).padStart(2,"0")}</b><span>${stat.label}</span></div>`).join("")}</div></div><div class="side-card"><div class="side-heading">最近更新 <span>RECENT</span></div><div class="update-list">${articles.slice(0, 3).map((item) => `<div class="update-item"><b>${item.title}</b><i class="update-dot"></i><span>${item.date} · ${item.category}</span></div>`).join('')}</div></div><div class="side-card"><div class="side-heading">标签云 <span>TOPICS</span></div><div class="tag-cloud">${site.tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="side-card contact-card"><div class="side-heading">直接联系 <span>CONTACT</span></div><div class="contact-list"><span>抖音 <b>${site.contacts.douyinName}</b></span><span>抖音号 <b>${site.contacts.douyinId}</b></span><span>QQ <b>${site.contacts.qq}</b></span><span>微信 <b>${site.contacts.wechat}</b></span></div></div></aside>`;
@@ -191,7 +191,7 @@ function photosView() {
 function filteredPhotoGroups() { return photoGroups.filter((group) => state.photoFilter === '全部' || group.tag === state.photoFilter); }
 
 function projectsView() {
-  return `<div class="page-view" id="projectsView"><div class="page-inner">${pageHeader('03 / PROJECTS', '做一点有用的东西，<br><em>也做一点喜欢的。</em>', '从桌面工具到插件，再到还在成长的视觉实验。这些项目是我和世界保持连接的方式。')}<div class="project-stack">${projects.map((item) => `<article class="project-card"><div class="project-cover"><img src="${assetUrl(item.cover)}" alt="" loading="lazy" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.short}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div><button class="project-open" data-project-id="${item.id}" aria-label="查看${item.title}详情">${icon('arrow', 15)}</button></div></div></article>`).join('')}</div></div></div>`;
+  return `<div class="page-view" id="projectsView"><div class="page-inner">${pageHeader('03 / PROJECTS', '做一点有用的东西，<br><em>也做一点喜欢的。</em>', '从桌面工具到插件，再到还在成长的视觉实验。这些项目是我和世界保持连接的方式。')}<div class="project-stack">${projects.map((item) => `<article class="project-card"><div class="project-cover"><img src="${assetUrl(item.cover)}" alt="${item.title}界面封面" loading="lazy" decoding="async" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.short}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div><button class="project-open" data-project-id="${item.id}" aria-label="查看${item.title}详情">${icon('arrow', 15)}</button></div></div></article>`).join('')}</div></div></div>`;
 }
 
 function animeView() {
@@ -328,7 +328,7 @@ function showPhoto() {
   document.querySelector('#lightboxCaption').textContent = `${group.title} · ${state.photoIndex + 1} / ${group.items.length}`;
 }
 function stepPhoto(direction) { const group = photoGroups.find((entry) => entry.id === state.photoGroupId); if (!group) return; state.photoIndex = (state.photoIndex + direction + group.items.length) % group.items.length; showPhoto(); }
-function openProject(id) { const item = projects.find((project) => project.id === id); if (!item) return; const links = (item.links || []).map((link) => `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label} ${icon('external', 12)}</a>`).join(''); document.querySelector('#projectModalContent').innerHTML = `<div class="project-cover"><img src="${assetUrl(item.cover)}" alt="" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.description}</p><p class="media-note">${item.mediaNote}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div>${links}</div></div>`; rememberTrigger(); document.querySelector('#projectModal').classList.add('open'); document.body.style.overflow = 'hidden'; focusModal('projectModal'); }
+function openProject(id) { const item = projects.find((project) => project.id === id); if (!item) return; const links = (item.links || []).map((link) => `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label} ${icon('external', 12)}</a>`).join(''); document.querySelector('#projectModalContent').innerHTML = `<div class="project-cover"><img src="${assetUrl(item.cover)}" alt="${item.title}界面截图" /></div><div class="project-copy"><div class="project-index">${item.index} · 项目档案</div><span class="project-type">${item.type}</span><h3>${item.title}</h3><p>${item.description}</p><p class="media-note">${item.mediaNote}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div>${links}</div></div>`; rememberTrigger(); document.querySelector('#projectModal').classList.add('open'); document.body.style.overflow = 'hidden'; focusModal('projectModal'); }
 function closeModal(id) { document.querySelector(`#${id}`)?.classList.remove('open'); if (!document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open')) { document.body.style.overflow = ''; if (lastTrigger) { lastTrigger.focus({ preventScroll: true }); lastTrigger = null; } } }
 function selectMusic(id) {
   const track = musicById.get(id); if (!track) return;
@@ -361,7 +361,29 @@ function bindEvents() {
   document.querySelector('#prevPhoto')?.addEventListener('click', () => stepPhoto(-1)); document.querySelector('#nextPhoto')?.addEventListener('click', () => stepPhoto(1));
   document.querySelector('#backTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
+function bindHeroMotion() {
+  const hero = document.querySelector('.hero');
+  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
+  let frame = 0;
+  const reset = () => {
+    hero.style.setProperty('--hero-px', '0');
+    hero.style.setProperty('--hero-py', '0');
+  };
+  hero.addEventListener('pointermove', (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    const rect = hero.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - .5) * 2;
+    const y = ((event.clientY - rect.top) / rect.height - .5) * 2;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      hero.style.setProperty('--hero-px', x.toFixed(3));
+      hero.style.setProperty('--hero-py', y.toFixed(3));
+    });
+  }, { passive: true });
+  hero.addEventListener('pointerleave', reset, { passive: true });
+}
 function bindCurrentViewEvents() {
+  bindHeroMotion();
   document.querySelectorAll('#mainContent [data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelectorAll('#mainContent [data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   document.querySelector('#articleSearch')?.addEventListener('input', (event) => { state.articleQuery = event.target.value; const grid = document.querySelector('#articleGrid'); if (grid) grid.innerHTML = articleGridContent(); bindDynamicEvents(); });
@@ -384,3 +406,4 @@ window.addEventListener('hashchange', () => {
   const next = location.hash.slice(2);
   if (['home','articles','photos','projects','anime','picks'].includes(next) && next !== state.view) setView(next, false);
 });
+
