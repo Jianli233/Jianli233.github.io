@@ -47,6 +47,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1763839954-02.webp",
+            "width": 800,
+            "height": 600,
             "alt": "粉发少女昔涟在《崩坏：星穹铁道》中的近景画面"
           },
           {
@@ -56,6 +58,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1763839954-03.webp",
+            "width": 800,
+            "height": 600,
             "alt": "《崩坏：星穹铁道》中昔涟的角色界面截图"
           }
         ]
@@ -89,6 +93,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1763839954-04.webp",
+            "width": 800,
+            "height": 1067,
             "alt": "《崩坏：星穹铁道》中昔涟的全身画面"
           },
           {
@@ -101,7 +107,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1763839954",
     "sourceDate": "2025-11-23 03:32",
     "wordCount": 1313,
-    "readTime": "约 4 分钟"
+    "readTime": "约 4 分钟",
+    "coverWidth": 800,
+    "coverHeight": 600
   },
   {
     "id": "1736931316",
@@ -129,6 +137,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1736931316-02.webp",
+            "width": 800,
+            "height": 412,
             "alt": "《末日三问》动画中的黄昏剪影画面"
           },
           {
@@ -166,11 +176,15 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1736931316-04.webp",
+            "width": 800,
+            "height": 412,
             "alt": "珂朵莉和威廉外出时的动画画面"
           },
           {
             "type": "image",
             "src": "/images/articles/1736931316-03.webp",
+            "width": 800,
+            "height": 412,
             "alt": "珂朵莉抱着威廉的动画画面"
           }
         ]
@@ -186,6 +200,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1736931316-07.webp",
+            "width": 800,
+            "height": 412,
             "alt": "红发与橙红色的战斗画面"
           },
           {
@@ -195,6 +211,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1736931316-09.webp",
+            "width": 800,
+            "height": 412,
             "alt": "红发珂朵莉与威廉相拥的动画画面"
           },
           {
@@ -204,6 +222,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1736931316-10.webp",
+            "width": 800,
+            "height": 412,
             "alt": "珂朵莉靠在威廉怀里的动画画面"
           },
           {
@@ -216,7 +236,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1736931316",
     "sourceDate": "2025-01-15 16:55",
     "wordCount": 984,
-    "readTime": "约 3 分钟"
+    "readTime": "约 3 分钟",
+    "coverWidth": 800,
+    "coverHeight": 412
   },
   {
     "id": "1727719229",
@@ -252,6 +274,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1727719229-02.webp",
+            "width": 540,
+            "height": 1200,
             "alt": "《败犬女主太多了！》当时在豆瓣的评分页面截图",
             "caption": "写这篇日志时截下的评分页。"
           }
@@ -276,6 +300,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1727719229-03.webp",
+            "width": 800,
+            "height": 360,
             "alt": "温水和八奈见的动画画面"
           }
         ]
@@ -295,6 +321,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1727719229-05.webp",
+            "width": 800,
+            "height": 360,
             "alt": "八奈见杏菜的动画画面"
           }
         ]
@@ -318,6 +346,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1727719229-06.webp",
+            "width": 800,
+            "height": 360,
             "alt": "温水和八奈见的动画画面"
           }
         ]
@@ -344,7 +374,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1727719229",
     "sourceDate": "2024-10-01 02:00",
     "wordCount": 1360,
-    "readTime": "约 4 分钟"
+    "readTime": "约 4 分钟",
+    "coverWidth": 800,
+    "coverHeight": 451
   },
   {
     "id": "1677845298",
@@ -429,7 +461,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1677845298",
     "sourceDate": "2023-03-03 20:08",
     "wordCount": 958,
-    "readTime": "约 3 分钟"
+    "readTime": "约 3 分钟",
+    "coverWidth": 800,
+    "coverHeight": 450
   },
   {
     "id": "1672505042",
@@ -467,11 +501,15 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1672505042-05.webp",
+            "width": 800,
+            "height": 450,
             "alt": "《孤独摇滚！》中后藤一里的动画画面"
           },
           {
             "type": "image",
             "src": "/images/articles/1672505042-09.webp",
+            "width": 594,
+            "height": 1200,
             "alt": "《孤独摇滚！》中后藤一里抱着吉他的宣传图"
           }
         ]
@@ -487,6 +525,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1672505042-01.webp",
+            "width": 800,
+            "height": 449,
             "alt": "《辉夜大小姐想让我告白》第三季的动画画面"
           }
         ]
@@ -502,11 +542,15 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1672505042-02.webp",
+            "width": 800,
+            "height": 500,
             "alt": "《赛博朋克：边缘行者》的角色群像"
           },
           {
             "type": "image",
             "src": "/images/articles/1672505042-03.webp",
+            "width": 800,
+            "height": 487,
             "alt": "《赛博朋克：边缘行者》中露西在月面上的画面"
           },
           {
@@ -519,7 +563,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1672505042",
     "sourceDate": "2023-01-01 00:44",
     "wordCount": 670,
-    "readTime": "约 2 分钟"
+    "readTime": "约 2 分钟",
+    "coverWidth": 800,
+    "coverHeight": 542
   },
   {
     "id": "1661856001",
@@ -604,7 +650,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1661856001",
     "sourceDate": "2022-08-30 18:40",
     "wordCount": 1003,
-    "readTime": "约 3 分钟"
+    "readTime": "约 3 分钟",
+    "coverWidth": 1900,
+    "coverHeight": 400
   },
   {
     "id": "1645075169",
@@ -656,7 +704,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1645075169",
     "sourceDate": "2022-02-17 13:19",
     "wordCount": 250,
-    "readTime": "约 1 分钟"
+    "readTime": "约 1 分钟",
+    "coverWidth": 460,
+    "coverHeight": 647
   },
   {
     "id": "1631165940",
@@ -688,6 +738,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1631165940-02.webp",
+            "width": 800,
+            "height": 806,
             "alt": "联机侠原作者 VK 写给玩家们的告别信",
             "caption": "VK 发表在联机侠里的那封信。"
           }
@@ -736,6 +788,8 @@ export const articles = [
           {
             "type": "image",
             "src": "/images/articles/1631165940-01.webp",
+            "width": 800,
+            "height": 412,
             "alt": "《我的世界》雪地里的木屋和游戏角色",
             "caption": "2017 年夏天，我们在联机侠的服务器里。"
           },
@@ -749,7 +803,9 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1631165940",
     "sourceDate": "2021-09-09 13:39",
     "wordCount": 932,
-    "readTime": "约 3 分钟"
+    "readTime": "约 3 分钟",
+    "coverWidth": 800,
+    "coverHeight": 412
   },
   {
     "id": "1628830174",
@@ -836,6 +892,8 @@ export const articles = [
     "sourceUrl": "https://user.qzone.qq.com/1099619666/blog/1628830174",
     "sourceDate": "2021-08-13 12:49",
     "wordCount": 1038,
-    "readTime": "约 3 分钟"
+    "readTime": "约 3 分钟",
+    "coverWidth": 1900,
+    "coverHeight": 400
   }
 ];

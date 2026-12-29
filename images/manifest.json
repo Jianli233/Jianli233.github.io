@@ -1,5 +1,5 @@
 {
-  "version": "313a9c58c974",
+  "version": "67c41923f697",
   "cachePolicy": "query-versioned",
   "files": [
     {
@@ -336,11 +336,6 @@
       "path": "forest.svg",
       "bytes": 1093,
       "sha256": "21398f2bbaeb01fdbf10290174d6ae857fa8434726d32970357db7a762c2ceb5"
-    },
-    {
-      "path": "hero-forest.webp",
-      "bytes": 450528,
-      "sha256": "c51b469a120d7bc5a7c3164fd3f0f06eb9a9c83a65cb5d6eaa1d78020373d3cd"
     },
     {
       "path": "hero.svg",
@@ -1043,9 +1038,19 @@
       "sha256": "117752f694abf43fe59f319bc107980e1c4ec01ad1b5341789bcd32ba72ee534"
     },
     {
+      "path": "project1-real.png",
+      "bytes": 675842,
+      "sha256": "604ce446109c768c0b977d0c7fa23dbb3a3bcfa54b4102748d2f842cb12448fb"
+    },
+    {
       "path": "project1.svg",
       "bytes": 1095,
       "sha256": "54a601e4ce3545e1e27a6a6d9ab5bc32d5c35d44b032ccafbcb8087c55d46ddf"
+    },
+    {
+      "path": "project2-real.png",
+      "bytes": 86603,
+      "sha256": "c8444dcf4fddf3c427b868ddd9d9c471e8817f60884e47adf9403f37e1d6d914"
     },
     {
       "path": "project2.svg",

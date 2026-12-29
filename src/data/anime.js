@@ -14,7 +14,9 @@ export const anime = [
     "originalTitle": "新世紀エヴァンゲリオン",
     "link": "https://anilist.co/anime/30",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 652
   },
   {
     "id": "worldend",
@@ -31,7 +33,9 @@ export const anime = [
     "originalTitle": "終末なにしてますか? 忙しいですか? 救ってもらっていいですか?",
     "link": "https://anilist.co/anime/21860",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 640
   },
   {
     "id": "mushoku",
@@ -51,7 +55,9 @@ export const anime = [
     "originalTitle": "無職転生 ～異世界行ったら本気だす～",
     "link": "https://anilist.co/anime/108465",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 647
   },
   {
     "id": "makeine",
@@ -68,7 +74,9 @@ export const anime = [
     "originalTitle": "負けヒロインが多すぎる！",
     "link": "https://anilist.co/anime/171457",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 650
   },
   {
     "id": "heavenly",
@@ -85,7 +93,9 @@ export const anime = [
     "originalTitle": "天国大魔境",
     "link": "https://anilist.co/anime/155783",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 645
   },
   {
     "id": "bocchi",
@@ -102,7 +112,9 @@ export const anime = [
     "originalTitle": "ぼっち・ざ・ろっく！",
     "link": "https://anilist.co/anime/130003",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 650
   },
   {
     "id": "kaguya3",
@@ -121,7 +133,9 @@ export const anime = [
     "originalTitle": "かぐや様は告らせたい-ウルトラロマンティック-",
     "link": "https://anilist.co/anime/125367",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 650
   },
   {
     "id": "edgerunners",
@@ -138,7 +152,9 @@ export const anime = [
     "originalTitle": "サイバーパンク エッジランナーズ",
     "link": "https://anilist.co/anime/120377",
     "groupShort": "认真写过",
-    "tone": "pine"
+    "tone": "pine",
+    "coverWidth": 460,
+    "coverHeight": 644
   },
   {
     "id": "sao",
@@ -156,7 +172,9 @@ export const anime = [
     "originalTitle": "ソードアート・オンライン",
     "link": "https://anilist.co/anime/11757",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 652
   },
   {
     "id": "fmab",
@@ -174,7 +192,9 @@ export const anime = [
     "originalTitle": "鋼の錬金術師 FULLMETAL ALCHEMIST",
     "link": "https://anilist.co/anime/5114",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 647
   },
   {
     "id": "aot",
@@ -191,7 +211,9 @@ export const anime = [
     "originalTitle": "進撃の巨人",
     "link": "https://anilist.co/anime/16498",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 636
   },
   {
     "id": "akira",
@@ -208,7 +230,9 @@ export const anime = [
     "originalTitle": "AKIRA",
     "link": "https://anilist.co/anime/47",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 690
   },
   {
     "id": "astroboy",
@@ -225,7 +249,9 @@ export const anime = [
     "originalTitle": "鉄腕アトム",
     "link": "https://anilist.co/anime/3044",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 400,
+    "coverHeight": 512
   },
   {
     "id": "gits",
@@ -242,7 +268,9 @@ export const anime = [
     "originalTitle": "GHOST IN THE SHELL / 攻殻機動隊",
     "link": "https://anilist.co/anime/43",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 690
   },
   {
     "id": "tokyoghoul",
@@ -260,7 +288,9 @@ export const anime = [
     "originalTitle": "東京喰種 トーキョーグール",
     "link": "https://anilist.co/anime/20605",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 230,
+    "coverHeight": 325
   },
   {
     "id": "parasyte",
@@ -277,7 +307,9 @@ export const anime = [
     "originalTitle": "寄生獣 セイの格率",
     "link": "https://anilist.co/anime/20623",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 658
   },
   {
     "id": "umaru",
@@ -294,7 +326,9 @@ export const anime = [
     "originalTitle": "干物妹！うまるちゃん",
     "link": "https://anilist.co/anime/20987",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 637
   },
   {
     "id": "konosuba",
@@ -311,7 +345,9 @@ export const anime = [
     "originalTitle": "この素晴らしい世界に祝福を！",
     "link": "https://anilist.co/anime/21202",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 650
   },
   {
     "id": "dal",
@@ -328,7 +364,9 @@ export const anime = [
     "originalTitle": "デート・ア・ライブ",
     "link": "https://anilist.co/anime/15583",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 614
   },
   {
     "id": "ajin",
@@ -345,7 +383,9 @@ export const anime = [
     "originalTitle": "亜人",
     "link": "https://anilist.co/anime/21341",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 651
   },
   {
     "id": "naruto",
@@ -363,7 +403,9 @@ export const anime = [
     "originalTitle": "NARUTO -ナルト-",
     "link": "https://anilist.co/anime/20",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 649
   },
   {
     "id": "demonslayer",
@@ -380,7 +422,9 @@ export const anime = [
     "originalTitle": "鬼滅の刃",
     "link": "https://anilist.co/anime/101922",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 639
   },
   {
     "id": "jujutsu",
@@ -397,7 +441,9 @@ export const anime = [
     "originalTitle": "呪術廻戦",
     "link": "https://anilist.co/anime/113415",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 643
   },
   {
     "id": "umamusume",
@@ -414,7 +460,9 @@ export const anime = [
     "originalTitle": "ウマ娘 プリティーダービー",
     "link": "https://anilist.co/anime/98514",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 652
   },
   {
     "id": "zombieland",
@@ -431,7 +479,9 @@ export const anime = [
     "originalTitle": "ゾンビランドサガ",
     "link": "https://anilist.co/anime/103871",
     "groupShort": "顺带提到",
-    "tone": "sand"
+    "tone": "sand",
+    "coverWidth": 460,
+    "coverHeight": 650
   },
   {
     "id": "threbody2",
@@ -448,7 +498,9 @@ export const anime = [
     "originalTitle": "我的三体之章北海传",
     "link": "https://anilist.co/anime/123028",
     "groupShort": "引文提及",
-    "tone": "slate"
+    "tone": "slate",
+    "coverWidth": 460,
+    "coverHeight": 575
   },
   {
     "id": "hikaru",
@@ -465,7 +517,9 @@ export const anime = [
     "originalTitle": "ヒカルの碁",
     "link": "https://anilist.co/anime/135",
     "groupShort": "引文提及",
-    "tone": "slate"
+    "tone": "slate",
+    "coverWidth": 460,
+    "coverHeight": 672
   },
   {
     "id": "codegeass",
@@ -482,7 +536,9 @@ export const anime = [
     "originalTitle": "コードギアス 反逆のルルーシュ",
     "link": "https://anilist.co/anime/1575",
     "groupShort": "引文提及",
-    "tone": "slate"
+    "tone": "slate",
+    "coverWidth": 460,
+    "coverHeight": 654
   },
   {
     "id": "psychopass",
@@ -499,7 +555,9 @@ export const anime = [
     "originalTitle": "PSYCHO-PASS サイコパス",
     "link": "https://anilist.co/anime/13601",
     "groupShort": "引文提及",
-    "tone": "slate"
+    "tone": "slate",
+    "coverWidth": 460,
+    "coverHeight": 652
   },
   {
     "id": "madoka",
@@ -516,6 +574,8 @@ export const anime = [
     "originalTitle": "魔法少女まどか☆マギカ",
     "link": "https://anilist.co/anime/9756",
     "groupShort": "引文提及",
-    "tone": "slate"
+    "tone": "slate",
+    "coverWidth": 460,
+    "coverHeight": 666
   }
 ];
