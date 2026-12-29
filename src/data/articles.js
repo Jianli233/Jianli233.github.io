@@ -237,8 +237,8 @@ export const articles = [
     "sourceDate": "2025-01-15 16:55",
     "wordCount": 984,
     "readTime": "约 3 分钟",
-    "coverWidth": 800,
-    "coverHeight": 412
+    "coverWidth": 1920,
+    "coverHeight": 1080
   },
   {
     "id": "1727719229",
