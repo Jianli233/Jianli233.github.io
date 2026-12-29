@@ -108,8 +108,8 @@ export const articles = [
     "sourceDate": "2025-11-23 03:32",
     "wordCount": 1313,
     "readTime": "约 4 分钟",
-    "coverWidth": 800,
-    "coverHeight": 600
+    "coverWidth": 1920,
+    "coverHeight": 1097
   },
   {
     "id": "1736931316",
@@ -375,8 +375,8 @@ export const articles = [
     "sourceDate": "2024-10-01 02:00",
     "wordCount": 1360,
     "readTime": "约 4 分钟",
-    "coverWidth": 800,
-    "coverHeight": 451
+    "coverWidth": 1920,
+    "coverHeight": 1080
   },
   {
     "id": "1677845298",
@@ -462,8 +462,8 @@ export const articles = [
     "sourceDate": "2023-03-03 20:08",
     "wordCount": 958,
     "readTime": "约 3 分钟",
-    "coverWidth": 800,
-    "coverHeight": 450
+    "coverWidth": 1920,
+    "coverHeight": 1080
   },
   {
     "id": "1672505042",
@@ -564,8 +564,8 @@ export const articles = [
     "sourceDate": "2023-01-01 00:44",
     "wordCount": 670,
     "readTime": "约 2 分钟",
-    "coverWidth": 800,
-    "coverHeight": 542
+    "coverWidth": 1920,
+    "coverHeight": 1080
   },
   {
     "id": "1661856001",
@@ -666,7 +666,7 @@ export const articles = [
       "旅人の唄",
       "歌词翻译"
     ],
-    "cover": "/images/anime/mushoku.webp",
+    "cover": "/images/articles/1645075169-01.webp",
     "editionNote": "原译保留，仅调整分行与排版。译文来自 2022-02-17 日志及其评论区说明。",
     "sections": [
       {
@@ -705,8 +705,8 @@ export const articles = [
     "sourceDate": "2022-02-17 13:19",
     "wordCount": 250,
     "readTime": "约 1 分钟",
-    "coverWidth": 460,
-    "coverHeight": 647
+    "coverWidth": 1280,
+    "coverHeight": 720
   },
   {
     "id": "1631165940",
