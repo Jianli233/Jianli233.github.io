@@ -234,7 +234,12 @@ function atlasPrint(id, className) {
 function heroUpdated() {
   const dates = [...articles.map((item) => item.date), ...photos.map((item) => item.date)].filter(Boolean).sort();
   const latest = dates[dates.length - 1];
-  return latest ? `<span title="最近一次内容更新">UPDATED ${String(latest).replaceAll("-", ".")}</span>` : '';
+  if (!latest) return '';
+  const newest = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  const stamp = String(latest).replaceAll('-', '.');
+  return newest
+    ? `<span class="hero-updated-wrap"><button class="hero-updated open-article" type="button" data-id="${newest.id}" aria-haspopup="dialog" title="最近一次内容更新 · 读《${newest.title}》">UPDATED ${stamp} · 读最新一篇${icon('arrow', 11)}</button></span>`
+    : `<span title="最近一次内容更新">UPDATED ${stamp}</span>`;
 }
 function hero() {
   return `<section class="hero" id="top">
