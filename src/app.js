@@ -49,6 +49,9 @@ function updateRouteCanvas() {
   document.body.dataset.view = state.view;
   const num = document.querySelector('#routeCanvasNum'); if (num) num.textContent = meta.num;
   const tag = document.querySelector('#routeCanvasTag'); if (tag) tag.textContent = meta.tag;
+  const accents = { home: '#8fd9bf', articles: '#d6c98f', photos: '#e7b9c4', projects: '#a9c7e8', anime: '#e7b9c4', picks: '#d6c98f' };
+  document.documentElement.style.setProperty('--wp-accent', accents[state.view] || '#8fd9bf');
+  const cutin = document.querySelector('#wpCutin'); if (cutin) cutin.textContent = `${meta.num ? meta.num + ' · ' : ''}${meta.tag || 'JIANLI · PERSONAL ARCHIVE'}`;
 }
 
 function rebuildDataIndexes() {
@@ -143,6 +146,67 @@ function mobileMenu() {
   return `<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-labelledby="mobileMenuTitle" hidden><div class="mobile-menu-panel"><div class="mobile-menu-head"><div><span class="section-kicker">JIANLI SPACE</span><h2 id="mobileMenuTitle">去哪里坐一会儿</h2></div><button class="icon-btn" id="mobileMenuClose" aria-label="关闭菜单">${icon('close')}</button></div><nav class="mobile-menu-links" aria-label="移动端主导航">${links.map(([id, label]) => `<button class="mobile-menu-link nav-link ${id === state.view ? 'active' : ''}" data-view="${id}"><span>${label}</span><span aria-hidden="true">↗</span></button>`).join('')}</nav><div class="mobile-menu-foot"><span>主题</span><button class="theme-choice" id="mobileThemeToggle" type="button">${icon('moon', 16)}<span>切换明暗</span></button></div></div></div>`;
 }
 
+function wallpaper() {
+  return `<div class="wallpaper" id="wallpaper" aria-hidden="true"><div class="wp-base"></div><div class="wp-glow wp-glow-a"></div><div class="wp-glow wp-glow-b"></div><div class="wp-grid"></div><div class="wp-tone wp-tone-a"></div><div class="wp-tone wp-tone-b"></div><div class="wp-lines"></div><div class="wp-sparkles"><i style="--i:0;--x:6;--y:18;--s:16;--d:4.2;--p:12"></i><i style="--i:1;--x:14;--y:44;--s:10;--d:5.6;--p:8"></i><i style="--i:2;--x:24;--y:72;--s:22;--d:6.4;--p:16"></i><i style="--i:3;--x:78;--y:12;--s:14;--d:4.8;--p:10"></i><i style="--i:4;--x:86;--y:38;--s:20;--d:5.2;--p:14"></i><i style="--i:5;--x:92;--y:66;--s:12;--d:6.8;--p:9"></i><i style="--i:6;--x:34;--y:90;--s:18;--d:5.9;--p:13"></i><i style="--i:7;--x:66;--y:84;--s:10;--d:4.5;--p:7"></i><i style="--i:8;--x:48;--y:26;--s:14;--d:6.1;--p:11"></i></div><div class="wp-cutin"><b id="wpCutin">JIANLI · PERSONAL ARCHIVE</b></div>${['home', 'articles', 'photos', 'projects', 'anime', 'picks'].map((view) => `<div class="wp-panel" data-route="${view}"></div>`).join('')}<div class="wp-vinyl" id="wpVinyl"><img id="wpVinylImg" alt="" width="500" height="500" decoding="async" /></div><div class="wp-shutter"></div><span class="wp-hud" id="wpHud"></span></div>`;
+}
+function wallpaperPanelMarkup(view) {
+  if (view === 'home') {
+    const dates = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date))).map((item) => String(item.date).replaceAll('-', '.'));
+    const frames = photos.slice(0, 22).map((item) => item.id.replace('light-', '')).join(' · ');
+    return `<div class="wp-sheet">${dates.map((date, index) => `<i style="--i:${index}">${date}</i>`).join('')}</div><div class="wp-strip"><b>${frames} · ${frames}</b></div>`;
+  }
+  if (view === 'articles') return `<ol class="wp-manuscripts">${articles.map((item, index) => `<li style="--i:${index}"><small>${String(item.date).replaceAll('-', '.')}</small><b>${item.title}</b><em>${item.category}</em></li>`).join('')}</ol>`;
+  if (view === 'photos') return `<ol class="wp-contacts">${photoGroups.map((group, index) => `<li style="--i:${index}"><small>${String(index + 1).padStart(2, '0')}</small><b>${group.title}</b><em>${group.items.map((id) => id.replace('light-', '')).join(' · ')}</em></li>`).join('')}</ol>`;
+  if (view === 'projects') return `<ol class="wp-blueprints">${projects.map((item, index) => `<li style="--i:${index}"><small>${item.index}</small><b>${item.title}</b><em>${item.type}</em></li>`).join('')}</ol>`;
+  if (view === 'anime') {
+    const row = anime.map((item) => `<span>${item.title}</span>`).join('');
+    const back = [...anime].reverse().map((item) => `<span>${item.title}</span>`).join('');
+    return `<div class="wp-marquee"><b>${row}</b><b aria-hidden="true">${row}</b></div><div class="wp-marquee is-reverse"><b>${back}</b><b aria-hidden="true">${back}</b></div>`;
+  }
+  if (view === 'picks') return `<ol class="wp-vinyls">${musicPlaylists.map((playlist, index) => `<li style="--i:${index}"><i></i><b>${playlist.title}</b><em>${playlist.count} 首 · ${playlist.totalDuration}</em></li>`).join('')}</ol>`;
+  return '';
+}
+function renderWallpaperPanel() {
+  const panel = document.querySelector(`#wallpaper .wp-panel[data-route="${state.view}"]`);
+  if (!panel || panel.dataset.ready === 'true') return;
+  panel.innerHTML = wallpaperPanelMarkup(state.view);
+  panel.dataset.ready = 'true';
+  const vinyl = document.querySelector('#wpVinylImg');
+  if (vinyl && !vinyl.getAttribute('src') && featuredMusic.length) vinyl.src = assetUrl(currentMusic().cover);
+}
+function bindWallpaperPointer() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
+  let frame = 0;
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const root = document.documentElement;
+      root.style.setProperty('--wp-x', ((event.clientX / window.innerWidth - .5) * 2).toFixed(3));
+      root.style.setProperty('--wp-y', ((event.clientY / window.innerHeight - .5) * 2).toFixed(3));
+    });
+  }, { passive: true });
+}
+let wallpaperFocusBound = false;
+function bindWallpaperFocus() {
+  if (wallpaperFocusBound) return;
+  wallpaperFocusBound = true;
+  const palette = ['#8fd9bf', '#e7c3a8', '#d9b7c9', '#b9cfe8', '#d6c98f'];
+  const selector = '.article-card,.content-card,.project-card,.memory-group,.anime-card,.music-pick,.feature,.project-node,.hero-archive-node';
+  const apply = (event) => {
+    const node = event.target instanceof Element ? event.target.closest(selector) : null;
+    if (!node) return;
+    const index = [...document.querySelectorAll(selector)].indexOf(node);
+    document.documentElement.style.setProperty('--wp-accent', palette[Math.abs(index) % palette.length]);
+    document.body.dataset.wpFocus = 'true';
+  };
+  const clear = (event) => { if (event.target instanceof Element && event.target.closest(selector)) document.body.dataset.wpFocus = 'false'; };
+  document.addEventListener('pointerover', apply, { passive: true });
+  document.addEventListener('focusin', apply, { passive: true });
+  document.addEventListener('pointerout', clear, { passive: true });
+  document.addEventListener('focusout', clear, { passive: true });
+}
 function heroArchive() {
   const sorted = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const latest = sorted[0];
@@ -150,15 +214,16 @@ function heroArchive() {
   const firstGroup = photoGroups[0];
   const firstPhoto = firstGroup ? photoById.get(firstGroup.items[0]) : null;
   const collected = firstPhoto ? String(firstPhoto.date).replaceAll('-', '.') : '';
-  return `<div class="hero-archive" aria-hidden="true">
+  const node = (view, small, title, meta) => `<li><button class="hero-archive-node" type="button" data-view="${view}" aria-label="${meta}：${title}，前往对应页面"><i></i><small>${small}</small><b>${title}</b><em>${meta}</em></button></li>`;
+  return `<nav class="hero-archive" aria-label="创作时间线">
     <ol class="hero-archive-line">
-      <li class="hero-archive-node"><i></i><small>${String(first.date).replaceAll('-', '.')}</small><b>${first.title}</b><em>第一篇日志 · ${first.category}</em></li>
-      <li class="hero-archive-node"><i></i><small>${String(latest.date).replaceAll('-', '.')}</small><b>${latest.title}</b><em>最近一篇 · ${latest.category}</em></li>
-      <li class="hero-archive-node"><i></i><small>${collected} · 收录</small><b>${firstGroup ? firstGroup.title : '光影记录'}</b><em>光影首组 · ${photos.length} 张 / ${photoGroups.length} 组</em></li>
-      <li class="hero-archive-node"><i></i><small>${projects.map((item) => item.index).join(' · ')}</small><b>${projects.map((item) => item.title).join(' · ')}</b><em>作品档案 · ${projects.length} 个项目</em></li>
+      ${node('articles', String(first.date).replaceAll('-', '.'), first.title, `第一篇日志 · ${first.category}`)}
+      ${node('articles', String(latest.date).replaceAll('-', '.'), latest.title, `最近一篇 · ${latest.category}`)}
+      ${node('photos', `${collected} · 收录`, firstGroup ? firstGroup.title : '光影记录', `光影首组 · ${photos.length} 张 / ${photoGroups.length} 组`)}
+      ${node('projects', projects.map((item) => item.index).join(' · '), projects.map((item) => item.title).join(' · '), `作品档案 · ${projects.length} 个项目`)}
     </ol>
     <div class="hero-archive-foot"><span>JL · PERSONAL RECORD</span><span>${String(articles.length).padStart(2, '0')} NOTES · ${photos.length} FRAMES · ${anime.length} ANIME · ${String(projects.length).padStart(2, '0')} BUILDS</span></div>
-  </div>`;
+  </nav>`;
 }
 function atlasPrint(id, className) {
   const item = photoById.get(id);
@@ -352,10 +417,11 @@ async function renderCurrentView({ silent = false } = {}) {
   main.setAttribute('aria-label', `${routeMeta[state.view]?.label || '当前'} 页面`);
   main.querySelector('.page-view')?.classList.add('active');
   bindCurrentViewEvents();
+  renderWallpaperPanel();
 }
 
 async function render() {
-  app.innerHTML = `<a class="skip-link" href="#homeContent">跳到主要内容</a>${header()}${mobileMenu()}<div class="route-canvas" aria-hidden="true"><span class="route-canvas-rule"></span><span class="route-canvas-num" id="routeCanvasNum"></span><span class="route-canvas-tag" id="routeCanvasTag"></span></div><main id="mainContent" tabindex="-1"></main><div class="sr-status" id="srStatus" role="status" aria-live="polite"></div>${footer()}${modals()}${floatingTools()}`;
+  app.innerHTML = `<a class="skip-link" href="#homeContent">跳到主要内容</a>${header()}${mobileMenu()}${wallpaper()}<div class="route-canvas" aria-hidden="true"><span class="route-canvas-rule"></span><span class="route-canvas-num" id="routeCanvasNum"></span><span class="route-canvas-tag" id="routeCanvasTag"></span></div><main id="mainContent" tabindex="-1"></main><div class="sr-status" id="srStatus" role="status" aria-live="polite"></div>${footer()}${modals()}${floatingTools()}`;
   bindEvents();
   updateRouteCanvas();
   syncNav();
@@ -419,6 +485,7 @@ function toggleTheme() {
   const root = document.documentElement;
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
   root.classList.add('theme-switching');
+  document.body.classList.remove('wp-shutter'); void document.body.offsetWidth; document.body.classList.add('wp-shutter');
   root.dataset.theme = next;
   try { localStorage.setItem('jianli-theme', next); } catch {}
   updateThemeIcons();
@@ -654,12 +721,16 @@ function selectMusic(id) {
   const from = document.querySelector('#musicFrom'); if (from) from.textContent = `${track.playlist} · 自建歌单`;
   const mode = document.querySelector('#musicMode'); if (mode) { mode.textContent = track.full ? '完整可听' : '官方试听'; mode.className = `music-mode ${track.full ? 'is-full' : 'is-preview'}`; }
   const frame = document.querySelector('#musicFrame'); if (frame) { frame.title = `QQ 音乐官方播放器：${track.title}`; frame.src = musicEmbedUrl(track); }
+  const vinyl = document.querySelector('#wpVinylImg'); if (vinyl) { vinyl.src = assetUrl(track.cover); document.body.dataset.wpTrack = String(track.id); }
   const note = document.querySelector('#musicPreviewNote'); if (note) note.textContent = track.full ? '完整曲目可播放整首。' : '官方试听约 60 秒，达到试听上限后会自动停止。';
   const link = document.querySelector('#musicPlaylistLink'); if (link) { link.href = playlist.shareUrl; link.textContent = `打开《${playlist.title}》完整歌单 ↗`; }
   document.querySelectorAll('#homeMusic .music-pick').forEach((button) => { const active = button.dataset.musicId === id; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
 }
 
 function bindEvents() {
+  bindWallpaperPointer();
+  bindWallpaperFocus();
+  document.addEventListener('visibilitychange', () => document.body.classList.toggle('wp-paused', document.hidden));
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelector('#themeToggle')?.addEventListener('click', toggleTheme); document.querySelector('#floatingTheme')?.addEventListener('click', toggleTheme);
   document.querySelector('#menuToggle')?.addEventListener('click', () => { if (document.querySelector('#mobileMenu')?.classList.contains('open')) closeMobileMenu(); else openMobileMenu(); });
@@ -810,8 +881,16 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowRight') stepPhoto(1);
   }
 });
+let lastScrollY = 0;
 let scrollQueued = false;
-window.addEventListener('scroll', () => { if (scrollQueued) return; scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; const header = document.querySelector('#siteHeader'); header?.classList.toggle('scrolled', window.scrollY > 30); if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) { value.textContent = `${progress}%`; document.querySelector('#backTop')?.setAttribute('aria-label', `返回顶部，阅读进度 ${progress}%`); } }); }, { passive: true });
+window.addEventListener('scroll', () => { if (scrollQueued) return; scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; const header = document.querySelector('#siteHeader'); header?.classList.toggle('scrolled', window.scrollY > 30);
+  const yNow = window.scrollY;
+  if (header) {
+    const busy = header.contains(document.activeElement) || Boolean(document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open,.mobile-menu.open'));
+    if (yNow > 180 && yNow > lastScrollY + 8 && !busy) header.classList.add('is-hidden');
+    else if (yNow < lastScrollY - 8 || yNow < 80) header.classList.remove('is-hidden');
+  }
+  lastScrollY = yNow; if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); document.documentElement.style.setProperty('--wp-y-px', String(Math.round(window.scrollY))); const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const hud = document.querySelector('#wpHud'); if (hud) hud.textContent = `FILM ${String(progress).padStart(2, '0')}% · ${(routeMeta[state.view] || routeMeta.home).label}`; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) { value.textContent = `${progress}%`; document.querySelector('#backTop')?.setAttribute('aria-label', `返回顶部，阅读进度 ${progress}%`); } }); }, { passive: true });
 
 let savedTheme = null; try { savedTheme = localStorage.getItem('jianli-theme'); } catch {} if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
 const initialView = location.hash.startsWith('#/') ? location.hash.slice(2) : 'home';
