@@ -302,7 +302,7 @@ function homeView() {
 
 function articlesView() {
   const resultCount = filteredArticles().length;
-  return `<div class="page-view" id="articlesView"><div class="page-inner">${pageHeader('01 / ARTICLES', '把想法写下来，<br><em>它就有了回声。</em>', '九篇写于 2020 年以后的 QQ 空间日志。重新整理过，保留我的经历、偏爱和语气。')}<div class="toolbar"><div class="filter-row" role="group" aria-label="按分类筛选文章">${filterButtons(articleFilters, state.articleFilter, 'article')}</div><div class="search-tools"><span class="result-count" id="articleResultCount" aria-live="polite" aria-atomic="true">${resultCount} / ${articles.length} 篇</span><label class="search-box">${icon('search', 15)}<input id="articleSearch" type="search" placeholder="搜索标题、摘要或正文" aria-label="搜索文章标题、摘要或正文" aria-controls="articleGrid" value="${state.articleQuery}" autocomplete="off" /></label></div></div><div class="article-grid" id="articleGrid" aria-live="polite">${articleGridContent()}</div></div></div>`;
+  return `<div class="page-view" id="articlesView"><div class="page-inner">${pageHeader('01 / ARTICLES', '把想法写下来，<br><em>它就有了回声。</em>', '九篇写于 2020 年以后的 QQ 空间日志。重新整理过，保留我的经历、偏爱和语气。')}<div class="toolbar"><div class="filter-row" role="group" aria-label="按分类筛选文章">${filterButtons(articleFilters, state.articleFilter, 'article')}</div><div class="search-tools"><span class="result-count" id="articleResultCount" aria-live="polite" aria-atomic="true">${resultCount} / ${articles.length} 篇</span><label class="search-box">${icon('search', 15)}<input id="articleSearch" type="search" placeholder="搜索标题、摘要或正文" aria-label="搜索文章标题、摘要或正文" aria-controls="articleGrid" value="${state.articleQuery}" autocomplete="off" /><kbd aria-hidden="true">/</kbd></label></div></div><div class="article-grid" id="articleGrid" aria-live="polite">${articleGridContent()}</div></div></div>`;
 }
 function filteredArticles() {
   const query = state.articleQuery.trim().toLowerCase();
@@ -865,6 +865,12 @@ function bindImageStates() {
 }
 
 document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  const typing = target && (target.matches('input,textarea,select') || target.isContentEditable);
+  if (event.key === '/' && !typing && state.view === 'articles' && !document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open,.mobile-menu.open')) {
+    const search = document.querySelector('#articleSearch');
+    if (search) { event.preventDefault(); search.focus(); search.select(); }
+  }
   if (event.key === 'Tab') {
     const modal = document.querySelector('.drawer-backdrop.open,.lightbox.open,.project-modal.open,.mobile-menu.open');
     if (modal) {
