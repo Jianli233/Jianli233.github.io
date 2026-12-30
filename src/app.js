@@ -231,6 +231,11 @@ function atlasPrint(id, className) {
   const group = photoGroups.find((entry) => entry.id === item.groupId);
   return `<figure class="atlas-print ${className}"><div class="atlas-card"><img src="${assetUrl(item.image)}" alt="" width="${item.width}" height="${item.height}" loading="eager" decoding="async" fetchpriority="low" /><figcaption><b>${group ? group.title : item.alt}</b><span>JL-${id.replace('light-', '')}/${photos.length}</span></figcaption></div></figure>`;
 }
+function heroUpdated() {
+  const dates = [...articles.map((item) => item.date), ...photos.map((item) => item.date)].filter(Boolean).sort();
+  const latest = dates[dates.length - 1];
+  return latest ? `<span title="最近一次内容更新">UPDATED ${String(latest).replaceAll("-", ".")}</span>` : '';
+}
 function hero() {
   return `<section class="hero" id="top">
   <div class="hero-grid" aria-hidden="true"></div>
@@ -249,7 +254,7 @@ function hero() {
         <a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a>
         <button class="btn btn-ghost" type="button" data-scroll="homeMusic">${icon('music', 16)} 听一首</button>
       </div>
-      <div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span></div>
+      <div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span>${heroUpdated()}</div>
       <div class="quote-card"><div class="quote-label">${icon('quote', 14)} 座右铭 / MOTTO</div><button id="newQuote" type="button">换一句 ${icon('spark', 12)}</button><p id="quoteText">${quotes[0]}</p></div>
     </div>
     <div class="hero-stage">
