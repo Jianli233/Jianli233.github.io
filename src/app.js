@@ -1,4 +1,5 @@
 import { assetVersion } from './asset-version.js';
+import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js';
 
 const app = document.querySelector('#app');
 let site = { eyebrow: 'JIANLI / PERSONAL SPACE', bio: '', avatar: '', nickname: '笺离 Jianli', social: [], tags: [], contacts: {} };
@@ -342,7 +343,7 @@ function photosView() {
     </button>`;
   }).join('');
   const empty = `<div class="empty-state"><b>这个分类下暂时没有照片</b>换一个分类，或者回到「全部」看看完整的 ${photos.length} 张。<br><button type="button" data-reset-photos>显示全部光影</button></div>`;
-  return `<div class="page-view" id="photosView"><div class="page-inner">${pageHeader('02 / LIGHT NOTES', '把生活按下暂停，<br><em>留下一点光。</em>', '不全是摄影作品。城市、花草、展馆、餐桌、人物，还有路边碰到的小动物——只要当时想留住，就都收进光影记录。')}<div class="toolbar"><div class="filter-row" role="group" aria-label="按主题筛选光影记录">${filterButtons(photoFilters, state.photoFilter, 'photo')}</div><span class="result-count" id="photoResultCount" aria-live="polite" aria-atomic="true">${count} · 2026.12.26</span></div><div class="memory-grid" id="photoGrid">${cards || empty}</div></div></div>`;
+  return `<div class="page-view" id="photosView"><div class="page-inner">${pageHeader('02 / LIGHT NOTES', '把生活按下暂停，<br><em>留下一点光。</em>', '不全是摄影作品。城市、花草、展馆、餐桌、人物，还有路边碰到的小动物——只要当时想留住，就都收进光影记录。')}${film3dSection({ photoGroups, photoById, assetUrl })}<div class="toolbar"><div class="filter-row" role="group" aria-label="按主题筛选光影记录">${filterButtons(photoFilters, state.photoFilter, 'photo')}</div><span class="result-count" id="photoResultCount" aria-live="polite" aria-atomic="true">${count} · 2026.12.26</span></div><div class="memory-grid" id="photoGrid">${cards || empty}</div></div></div>`;
 }
 function filteredPhotoGroups() { return photoGroups.filter((group) => state.photoFilter === '全部' || group.tag === state.photoFilter); }
 
@@ -358,12 +359,12 @@ function projectsView() {
       <button class="project-card-hit" type="button" data-project-id="${item.id}" aria-haspopup="dialog" aria-label="查看《${item.title}》项目详情"></button>
     </article>`;
   }).join('');
-  return `<div class="page-view" id="projectsView"><div class="page-inner project-page">${pageHeader('03 / PROJECTS', '把想法做成可以使用的东西，<br><em>再把过程留下来。</em>', '这里不是项目列表，而是一组正在生长的作品档案。打开任意项目，可以查看它的真实背景、使用方式，以及给 Agent 的安装提示。')}<div class="project-intro-rail"><span>PROJECT STUDIO / JIANLI</span><span>${projects.length} 个真实项目 · ${techCount} 项技术标签</span></div><ol class="project-timeline" aria-label="作品档案时间线">${timeline}</ol><div class="project-showcase">${cards}</div></div></div>`;
+  return `<div class="page-view" id="projectsView"><div class="page-inner project-page">${pageHeader('03 / PROJECTS', '把想法做成可以使用的东西，<br><em>再把过程留下来。</em>', '这里不是项目列表，而是一组正在生长的作品档案。打开任意项目，可以查看它的真实背景、使用方式，以及给 Agent 的安装提示。')}${stage3dSection({ projects, assetUrl })}<div class="project-intro-rail"><span>PROJECT STUDIO / JIANLI</span><span>${projects.length} 个真实项目 · ${techCount} 项技术标签</span></div><ol class="project-timeline" aria-label="作品档案时间线">${timeline}</ol><div class="project-showcase">${cards}</div></div></div>`;
 }
 
 function animeView() {
   const list = anime.filter((item) => state.animeFilter === '全部' || item.group === state.animeFilter);
-  return `<div class="page-view" id="animeView"><div class="page-inner">${pageHeader('04 / ANIME', '我的推荐番剧，<br><em>都藏在日志里。</em>', '这里的每一部，都在我 2020 年以后写的日志里出现过。认真写过的放在前面；顺带提到的、只在引文里路过的，也都如实收着。')}<div class="toolbar"><div class="filter-row" role="group" aria-label="按记录方式筛选番剧">${filterButtons(animeFilters, state.animeFilter, 'anime')}</div><span class="result-count" id="animeResultCount" aria-live="polite" aria-atomic="true">${list.length} / ${anime.length} 部 · from the logs</span></div><div class="anime-grid" id="animeGrid">${list.map((item) => `<article class="anime-card"><div class="anime-cover"><img src="${assetUrl(item.cover)}" alt="" width="${item.coverWidth || 460}" height="${item.coverHeight || 647}" loading="lazy" decoding="async" title="${item.originalTitle}" /><span class="anime-badge ${item.tone}">${item.groupShort}</span></div><div class="anime-body"><div class="anime-meta"><span>${item.year}</span><i></i><span>${item.format}</span></div><h3 title="${item.originalTitle}">${item.title}</h3><p>${item.note}</p><div class="anime-foot"><span class="anime-genre">收录于日志</span><button class="anime-source" type="button" data-anime-source="${item.sourceId}" aria-label="阅读提到《${item.title}》的日志" aria-haspopup="dialog">读日志 ${icon('arrow', 12)}</button></div></div></article>`).join('')}</div></div></div>`;
+  return `<div class="page-view" id="animeView"><div class="page-inner">${pageHeader('04 / ANIME', '我的推荐番剧，<br><em>都藏在日志里。</em>', '这里的每一部，都在我 2020 年以后写的日志里出现过。认真写过的放在前面；顺带提到的、只在引文里路过的，也都如实收着。')}${wall3dSection({ list, assetUrl })}<div class="toolbar"><div class="filter-row" role="group" aria-label="按记录方式筛选番剧">${filterButtons(animeFilters, state.animeFilter, 'anime')}</div><span class="result-count" id="animeResultCount" aria-live="polite" aria-atomic="true">${list.length} / ${anime.length} 部 · from the logs</span></div><div class="anime-grid" id="animeGrid">${list.map((item) => `<article class="anime-card"><div class="anime-cover"><img src="${assetUrl(item.cover)}" alt="" width="${item.coverWidth || 460}" height="${item.coverHeight || 647}" loading="lazy" decoding="async" title="${item.originalTitle}" /><span class="anime-badge ${item.tone}">${item.groupShort}</span></div><div class="anime-body"><div class="anime-meta"><span>${item.year}</span><i></i><span>${item.format}</span></div><h3 title="${item.originalTitle}">${item.title}</h3><p>${item.note}</p><div class="anime-foot"><span class="anime-genre">收录于日志</span><button class="anime-source" type="button" data-anime-source="${item.sourceId}" aria-label="阅读提到《${item.title}》的日志" aria-haspopup="dialog">读日志 ${icon('arrow', 12)}</button></div></div></article>`).join('')}</div></div></div>`;
 }
 function picksView() {
   const cards = musicPlaylists.map((playlist, index) => {
@@ -784,7 +785,10 @@ function bindHeroMotion() {
   }, { passive: true });
   hero.addEventListener('pointerleave', reset, { passive: true });
 }
+let space3dCleanup = null;
 function bindCurrentViewEvents() {
+  space3dCleanup?.();
+  space3dCleanup = null;
   bindHeroMotion();
   document.querySelectorAll('#mainContent [data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelectorAll('#mainContent [data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
@@ -816,6 +820,7 @@ function bindCurrentViewEvents() {
   bindDynamicEvents();
   bindImageStates();
   bindProjectTilt();
+  space3dCleanup = initSpace3D();
 }
 function bindDynamicEvents() {
   document.querySelectorAll('[data-reset-articles]').forEach((button) => button.addEventListener('click', () => { state.articleQuery = ''; state.articleFilter = '全部'; renderCurrentView({ silent: true }).then(() => document.querySelector('[data-filter-type="article"][data-filter="全部"]')?.focus({ preventScroll: true })); }));
