@@ -772,6 +772,7 @@ def publish_flow(date_str):
         log("already in repo archive:", date_str, "-> verify only")
         v = wait_verify(date_str, tries=8, delay=20)
         if v.get("ok"):
+            log("VERIFY OK (already published):", json.dumps({"date": date_str, "title": v.get("title"), "assertions": (v.get("checks") or {}).get("assertions")}, ensure_ascii=False))
             close_alerts("%s 公开页面核验通过（%s）。" % (date_str, now().isoformat(timespec="seconds")))
             return 0, {"status": "already-published-verified", "title": v.get("title")}
         alert(date_str, "文章已在仓库，但公开页面核验未通过", {"verify": (v.get("checks") or {}).get("assertions"), "error": v.get("error")})
@@ -782,6 +783,7 @@ def publish_flow(date_str):
     log("pushed:", date_str, res["title"], "| image:", res["imageSource"], "| material:", res.get("materialOrigin"))
     v = wait_verify(date_str, tries=14, delay=30)
     if v.get("ok"):
+        log("VERIFY OK (published):", json.dumps({"date": date_str, "title": res["title"], "imageSource": res["imageSource"], "assertions": (v.get("checks") or {}).get("assertions")}, ensure_ascii=False))
         close_alerts("%s《%s》公开页面核验通过（%s）。" % (date_str, res["title"], now().isoformat(timespec="seconds")))
         return 0, {"status": "published-verified", "title": res["title"], "imageSource": res["imageSource"]}
     alert(date_str, "已提交但公开页面核验未通过（可能部署延迟或页面异常）", {"verify": (v.get("checks") or {}).get("assertions"), "error": v.get("error")})
@@ -848,6 +850,8 @@ def inspect_flow(date_str):
 
 def check_previous_inspection(date_str):
     prev = (date.fromisoformat(date_str) - timedelta(days=1)).isoformat()
+    if prev < "2027-01-01":
+        return
     try:
         arch = json.loads(ARCHIVE.read_text(encoding="utf-8"))
     except Exception:
