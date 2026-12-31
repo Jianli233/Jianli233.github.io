@@ -1,5 +1,6 @@
-import {feed,first,latest,readCache,remember} from '../src/daily-feed.js'
+import {feed,first,latest,readCache,remember} from '../src/daily-feed.js?v=note1'
 const $=s=>document.querySelector(s),root=document.documentElement
+const noteHeading='写完之后，我还想和你聊两句'
 const requested=new URLSearchParams(location.search).get('date')
 const note=$('#notice'),more=$('#more')
 let current, before='', listed=new Set()
@@ -31,7 +32,14 @@ function show(a){
  $('#sign').textContent=a.date;$('#tag').textContent=a.tag
  $('#minutes').textContent='约 '+Math.ceil(a.paragraphs.join('').length/310)+' 分钟'
  $('#body').replaceChildren();$('#sources').replaceChildren()
- a.paragraphs.forEach(p=>text(a.date===first.date && p.startsWith('从第十七秒往回看')?'blockquote':'p',p,$('#body')))
+ a.paragraphs.forEach(p=>{
+  if(p===noteHeading){
+   text('h2',p,$('#body')).id='afterword'
+  }else{
+   text(a.date===first.date && p.startsWith('从第十七秒往回看')?'blockquote':'p',p,$('#body'))
+  }
+ })
+ if(location.hash==='#afterword' && $('#afterword'))$('#afterword').scrollIntoView()
  if(a.sources.length)text('h2','延伸阅读',$('#sources'))
  a.sources.forEach(({url,label})=>{if(/^https:\/\//.test(url)){const link=text('a',label,text('p','',$('#sources')));link.href=url;link.rel='noreferrer';link.target='_blank'}})
  progress()
@@ -59,11 +67,12 @@ async function archive(){
 more.onclick=archive
 async function start(){
  let cached=readCache()
+ if(cached?.date===first.date && !cached.paragraphs.includes(noteHeading))cached=first
  const preview=requested?requested===first.date?first:cached?.date===requested?cached:null:cached||first
  if(preview){show(preview);note.textContent=""}
  try{
  let a=requested?await feed('/article?date='+encodeURIComponent(requested)):await latest()
- if(!current||a.date!==current.date)show(a)
+ if(!current||a.date!==current.date||JSON.stringify(a.paragraphs)!==JSON.stringify(current.paragraphs))show(a)
  note.textContent='';remember(a)
  }catch(err){
  note.textContent=current?'暂时无法更新，正在显示已保存的文章。':err.message==='404'?'这一天没有收录文章。':'取信失败。'
