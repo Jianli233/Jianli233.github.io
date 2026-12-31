@@ -1,0 +1,47 @@
+name: daily-publish
+
+on:
+  schedule:
+    - cron: "30 23 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+  pages: read
+
+concurrency:
+  group: daily-publish-lock
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet -r .daily/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Run daily publish engine (07:30 Asia/Shanghai)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          DAILY_LLM_BASE_URL: ${{ secrets.DAILY_LLM_BASE_URL }}
+          DAILY_LLM_API_KEY: ${{ secrets.DAILY_LLM_API_KEY }}
+          DAILY_LLM_MODEL: ${{ secrets.DAILY_LLM_MODEL }}
+        run: python .daily/engine.py publish

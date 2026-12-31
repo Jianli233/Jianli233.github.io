@@ -1,0 +1,47 @@
+name: daily-selftest
+
+on:
+  workflow_dispatch:
+    inputs:
+      sim_date:
+        description: "Simulated Shanghai date for isolated dry run (not pushed)"
+        required: true
+        default: "2027-01-02"
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet -r .daily/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Run isolated selftest (no push, no production write)
+        run: python .daily/engine.py selftest --date "${{ inputs.sim_date }}"
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+      - name: Upload selftest artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-selftest-artifacts
+          path: selftest-artifacts
+          if-no-files-found: warn
