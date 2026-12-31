@@ -1,3 +1,16 @@
+import {first,latest,readCache} from './daily-feed.js'
+function refreshLetter(){
+  if(!document.querySelector('[data-letter-title]'))return
+  const paint=a=>{
+    document.querySelectorAll('[data-letter-title]').forEach(el=>el.textContent=a.title)
+    document.querySelectorAll('[data-letter-summary]').forEach(el=>el.textContent=a.summary)
+    document.querySelectorAll('[data-letter-date]').forEach(el=>{el.dateTime=a.date;el.textContent=a.date.replaceAll('-','.')})
+  }
+  paint(readCache() || first)
+  latest().then(paint).catch(()=>{})
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshLetter()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLetter()})
 import { assetVersion } from './asset-version.js';
 import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js';
 
@@ -137,14 +150,14 @@ function header() {
   const links = [['home', '首页'], ['articles', '文章'], ['photos', '光影记录'], ['projects', '作品'], ['anime', '番剧'], ['picks', '好物']];
   return `<header class="site-header on-hero" id="siteHeader"><div class="nav-wrap">
     <button class="brand" data-view="home" aria-label="回到首页"><span class="brand-mark">笺</span><span>笺离 <small>JIANLI SPACE</small></span></button>
-    <nav class="nav-links" id="navLinks" aria-label="主导航">${links.map(([id, label]) => `<button class="nav-link ${id === 'home' ? 'active' : ''}" data-view="${id}">${label}</button>`).join('')}</nav>
+    <nav class="nav-links" id="navLinks" aria-label="主导航"><a class="nav-link daily-link" href="/daily/">每日一篇</a>${links.map(([id, label]) => `<button class="nav-link ${id === 'home' ? 'active' : ''}" data-view="${id}">${label}</button>`).join('')}</nav>
     <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="切换主题">${icon('moon')}</button><button class="icon-btn menu-btn" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu" aria-haspopup="dialog">${icon('menu')}</button></div>
   </div></header>`;
 }
 
 function mobileMenu() {
   const links = [['home', '首页'], ['articles', '文章'], ['photos', '光影记录'], ['projects', '作品'], ['anime', '番剧'], ['picks', '好物']];
-  return `<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-labelledby="mobileMenuTitle" hidden><div class="mobile-menu-panel"><div class="mobile-menu-head"><div><span class="section-kicker">JIANLI SPACE</span><h2 id="mobileMenuTitle">去哪里坐一会儿</h2></div><button class="icon-btn" id="mobileMenuClose" aria-label="关闭菜单">${icon('close')}</button></div><nav class="mobile-menu-links" aria-label="移动端主导航">${links.map(([id, label]) => `<button class="mobile-menu-link nav-link ${id === state.view ? 'active' : ''}" data-view="${id}"><span>${label}</span><span aria-hidden="true">↗</span></button>`).join('')}</nav><div class="mobile-menu-foot"><span>主题</span><button class="theme-choice" id="mobileThemeToggle" type="button">${icon('moon', 16)}<span>切换明暗</span></button></div></div></div>`;
+  return `<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-labelledby="mobileMenuTitle" hidden><div class="mobile-menu-panel"><div class="mobile-menu-head"><div><span class="section-kicker">JIANLI SPACE</span><h2 id="mobileMenuTitle">去哪里坐一会儿</h2></div><button class="icon-btn" id="mobileMenuClose" aria-label="关闭菜单">${icon('close')}</button></div><nav class="mobile-menu-links" aria-label="移动端主导航"><a class="mobile-menu-link nav-link daily-link" href="/daily/">每日一篇</a>${links.map(([id, label]) => `<button class="mobile-menu-link nav-link ${id === state.view ? 'active' : ''}" data-view="${id}"><span>${label}</span><span aria-hidden="true">↗</span></button>`).join('')}</nav><div class="mobile-menu-foot"><span>主题</span><button class="theme-choice" id="mobileThemeToggle" type="button">${icon('moon', 16)}<span>切换明暗</span></button></div></div></div>`;
 }
 
 function wallpaper() {
@@ -233,14 +246,7 @@ function atlasPrint(id, className) {
   return `<figure class="atlas-print ${className}"><div class="atlas-card"><img src="${assetUrl(item.image)}" alt="" width="${item.width}" height="${item.height}" loading="eager" decoding="async" fetchpriority="low" /><figcaption><b>${group ? group.title : item.alt}</b><span>JL-${id.replace('light-', '')}/${photos.length}</span></figcaption></div></figure>`;
 }
 function heroUpdated() {
-  const dates = [...articles.map((item) => item.date), ...photos.map((item) => item.date)].filter(Boolean).sort();
-  const latest = dates[dates.length - 1];
-  if (!latest) return '';
-  const newest = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  const stamp = String(latest).replaceAll('-', '.');
-  return newest
-    ? `<span class="hero-updated-wrap"><button class="hero-updated open-article" type="button" data-id="${newest.id}" aria-haspopup="dialog" title="最近一次内容更新 · 读《${newest.title}》">UPDATED ${stamp} · 读最新一篇${icon('arrow', 11)}</button></span>`
-    : `<span title="最近一次内容更新">UPDATED ${stamp}</span>`;
+  return '<a class="hero-updated" href="/daily/">UPDATED <time data-letter-date></time> · 读当天来信</a>';
 }
 function hero() {
   return `<section class="hero" id="top">
@@ -260,7 +266,7 @@ function hero() {
         <a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a>
         <button class="btn btn-ghost" type="button" data-scroll="homeMusic">${icon('music', 16)} 听一首</button>
       </div>
-      <div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span>${heroUpdated()}</div>
+      <a class="letter-strip" title="阅读 GPT 写给你的信" href="/daily/"><b>每日一篇 · GPT</b><span data-letter-title>GPT 写给你的信</span></a><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span>${heroUpdated()}</div>
       <div class="quote-card"><div class="quote-label">${icon('quote', 14)} 座右铭 / MOTTO</div><button id="newQuote" type="button">换一句 ${icon('spark', 12)}</button><p id="quoteText">${quotes[0]}</p></div>
     </div>
     <div class="hero-stage">
@@ -308,7 +314,7 @@ function musicLounge() {
 }
 
 function homeView() {
-  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><div class="welcome-bar">${icon('spark', 16)} <span>欢迎来到我的小空间。这里放着正在发生的事、做过的东西，以及下一次想去的地方。</span></div><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
+  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　GPT 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img src="/images/light/light-01-thumb.webp" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
 }
 
 function articlesView() {
@@ -427,6 +433,7 @@ async function renderCurrentView({ silent = false } = {}) {
   main.removeAttribute('aria-busy');
   main.setAttribute('aria-label', `${routeMeta[state.view]?.label || '当前'} 页面`);
   main.querySelector('.page-view')?.classList.add('active');
+  if(state.view==="home") refreshLetter();
   bindCurrentViewEvents();
   renderWallpaperPanel();
 }
@@ -749,7 +756,6 @@ function bindEvents() {
   document.querySelector('#mobileMenu')?.addEventListener('click', (event) => { if (event.target.id === 'mobileMenu') closeMobileMenu(); });
   document.querySelector('#mobileThemeToggle')?.addEventListener('click', toggleTheme);
   document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
-  document.querySelector('#newQuote')?.addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % quotes.length; const node = document.querySelector('#quoteText'); if (!node) return; node.textContent = quotes[state.quoteIndex]; node.classList.remove('quote-refresh'); void node.offsetWidth; node.classList.add('quote-refresh'); });
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => closeModal(button.dataset.close)));
   document.querySelector('#articleDrawer')?.addEventListener('click', (event) => { if (event.target.id === 'articleDrawer') closeModal('articleDrawer'); });
   document.querySelector('#lightbox')?.addEventListener('click', (event) => { if (event.target.id === 'lightbox') closeModal('lightbox'); });
@@ -787,6 +793,7 @@ function bindHeroMotion() {
 }
 let space3dCleanup = null;
 function bindCurrentViewEvents() {
+  document.querySelector('#newQuote')?.addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % quotes.length; const node = document.querySelector('#quoteText'); if (!node) return; node.textContent = quotes[state.quoteIndex]; node.classList.remove('quote-refresh'); void node.offsetWidth; node.classList.add('quote-refresh'); });
   space3dCleanup?.();
   space3dCleanup = null;
   bindHeroMotion();
