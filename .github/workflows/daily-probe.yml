@@ -1,0 +1,27 @@
+name: daily-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  models: read
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe GitHub Models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "--- catalog ---"
+          curl -sS -m 60 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" -w "\nHTTP:%{http_code}\n" "https://models.github.ai/catalog/models" | head -c 1800
+          echo ""
+          echo "--- chat ---"
+          curl -sS -m 90 -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"用中文回四个字：你好世界"}],"max_tokens":20}' -w "\nHTTP:%{http_code}\n" "https://models.github.ai/inference/chat/completions" | head -c 1800
+          echo ""
+          echo "--- tools ---"
+          python3 --version
+          curl --version | head -1
