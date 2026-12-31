@@ -1,3 +1,4 @@
+import { scenePicture, sceneButton } from './wallpapers.js?v=1782dd3ee6ef';
 import {first,latest,readCache,art} from './daily-feed.js?v=art2'
 function refreshLetter(){
   if(!document.querySelector('[data-letter-title]'))return
@@ -14,8 +15,8 @@ function refreshLetter(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){closeMobileMenu();refreshLetter()}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLetter()})
-import { assetVersion } from './asset-version.js?v=f42f36c7bd34';
-import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js?v=61a4fcd9221f';
+import { assetVersion } from './asset-version.js?v=476ff0ebc7f3';
+import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js?v=1782dd3ee6ef';
 
 const app = document.querySelector('#app');
 let site = { eyebrow: 'JIANLI / PERSONAL SPACE', bio: '', avatar: '', nickname: '笺离 Jianli', social: [], tags: [], contacts: {} };
@@ -144,7 +145,8 @@ const articleCard = (item, compact = false) => `<article class="${compact ? 'art
 </article>`;
 
 function pageHeader(kicker, title, sub) {
-  return `<div class="page-hero"><div class="section-kicker">${kicker}</div><h1 class="section-title">${title}</h1><p class="section-sub">${sub}</p></div>`;
+  return `<div class="wp-panel" aria-hidden="true">${scenePicture(state.view)}</div>${sceneButton(state.view)}
+    <div class="page-hero"><div class="section-kicker">${kicker}</div><h1 class="section-title">${title}</h1><p class="section-sub">${sub}</p></div>`;
 }
 
 function header() {
@@ -164,22 +166,17 @@ function mobileMenu() {
 const calm = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)');
 const finePointer = matchMedia('(pointer: fine) and (width > 800px)');
 const hues = ['var(--pink)', 'var(--violet)', 'var(--ice)', '#ff95c4', '#afa1ff', '#ffa7cb', '#95bfff', '#fd79b6'];
-function portrait() {
-  return `<picture class="wp-portrait">
-    <source media="(max-width: 800px)" width="768" height="960" srcset="${assetUrl('/images/wallpaper/aemeath-mobile.webp')}">
-    <img width="1254" height="1254" fetchpriority="high" alt="" src="${assetUrl('/images/wallpaper/aemeath-desktop.webp')}">
-  </picture>`;
-}
 function wallpaper() {
   return `<div class="wallpaper" id="wallpaper" aria-hidden="true">
     <div class="wp-grid"></div><div class="wp-glow"></div>
-    <div class="wp-panel"></div><div class="wp-vinyl"><img id="wpVinylImg" alt="" width="500" height="500" decoding="async"></div>
+    <div class="wp-vinyl"><img id="wpVinylImg" alt="" width="500" height="500" decoding="async"></div>
     <div class="wp-sweep"></div></div>`;
 }
 function heroAtlas() {
   const petals = Array.from({length:16}, (_,i) =>
     `<i style="left:${(i*43+3)%99}%;top:${(i*23+15)%94}%;animation-delay:-${i*2.7}s;animation-duration:${10+i%6}s"></i>`).join('');
   return `<div class="hero-atlas" aria-hidden="true">
+    <div class="wp-figure">${scenePicture('home')}</div>
     <div class="wp-orbit">
       <svg viewBox="0 0 600 600" fill="none" stroke="currentColor">
         <circle cx="300" cy="300" r="292" opacity=".35"/>
@@ -190,7 +187,7 @@ function heroAtlas() {
         <path d="M513 76l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="currentColor"/>
       </svg>
     </div>
-    <div class="wp-figure">${portrait()}</div>
+    
     <div class="wp-petals">${petals}</div>
     <span class="wp-hud">JL &nbsp; / &nbsp; ${photos.length} FRAMES &nbsp; + &nbsp; ${photoGroups.length} GROUPS</span>
   </div>`;
@@ -206,10 +203,8 @@ function renderWallpaperPanel() {
   sceneObserver?.disconnect();
   const body = document.body;
   body.classList.remove('record-visible','atlas-visible');
-  document.querySelector('.wp-panel').innerHTML = state.view === 'home' ? '' : portrait();
-  if (state.view !== 'home') return;
-  syncRecord(currentMusic());
-  const atlas = document.querySelector('.hero-atlas');
+  if (state.view === 'home') syncRecord(currentMusic());
+  const atlas = document.querySelector('.hero-atlas,.wp-panel');
   const music = document.querySelector('#homeMusic');
   sceneObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -217,8 +212,8 @@ function renderWallpaperPanel() {
       body.classList.toggle(entry.target === atlas ? 'atlas-visible' : 'record-visible',entry.isIntersecting);
     }
   });
-  sceneObserver.observe(atlas);
-  sceneObserver.observe(music);
+  if (atlas) sceneObserver.observe(atlas);
+  if (music) sceneObserver.observe(music);
 }
 function bindWallpaperPointer() {
   let frame = 0;
@@ -226,7 +221,7 @@ function bindWallpaperPointer() {
     if (calm.matches || !finePointer.matches || event.pointerType !== 'mouse' || frame || document.hidden) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      const layer = document.querySelector('body.atlas-visible .hero-atlas,body:not([data-view=home]) .wp-panel');
+      const layer = document.querySelector('body.atlas-visible :is(.hero-atlas,.wp-panel)');
       if (!layer) return;
       layer.style.setProperty('--dx', ((event.clientX / innerWidth - .5)*18).toFixed(1)+'px');
       layer.style.setProperty('--dy', ((event.clientY / innerHeight - .5)*12).toFixed(1)+'px');
@@ -272,6 +267,7 @@ function heroUpdated() {
 }
 function hero() {
   return `<section class="hero" id="top">
+  ${heroAtlas()}${sceneButton('home')}
   <div class="hero-inner">
     <div class="hero-copy">
       <div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div>
@@ -286,7 +282,6 @@ function hero() {
       <div class="quote-card"><div class="quote-label">${icon('quote', 14)} 座右铭 / MOTTO</div><button id="newQuote" type="button">换一句 ${icon('spark', 12)}</button><p id="quoteText">${quotes[0]}</p></div>
     </div>
     <div class="hero-stage">
-      ${heroAtlas()}
       <div class="hero-signature"><div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div>
       <div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div>
     </div>
@@ -560,7 +555,14 @@ function openArticle(id) {
   bindImageStates();
   rememberTrigger();
   const drawer = document.querySelector('#articleDrawer');
+  // Fill the quiet area beside the reader. Keep its actual cover and body intact.
+  if (!drawer.querySelector('.reader-scenery')) {
+    drawer.insertAdjacentHTML('afterbegin', `<div class="reader-scenery" aria-hidden="true">${scenePicture('articles')}</div>`);
+  }
   const panel = drawer.querySelector('.article-drawer');
+  if (!panel.querySelector('.reader-mobile')) {
+    panel.querySelector('#articleDrawerContent').insertAdjacentHTML('beforebegin', `<div class="reader-mobile" aria-hidden="true">${scenePicture('articles')}</div>`);
+  }
   panel.scrollTop = 0;
   panel.style.setProperty('--read', '0');
   drawer.classList.add('open'); document.body.style.overflow = 'hidden';
@@ -683,6 +685,9 @@ function openProject(id) {
   });
   document.querySelector('#projectModal').setAttribute('aria-label', `作品详情：${item.title}`);
   const dialog = document.querySelector('#projectModal .project-dialog'); dialog.scrollTop = 0;
+  if (!dialog.parentElement.querySelector('.studio-scenery')) {
+    dialog.insertAdjacentHTML('beforebegin', `<div class="studio-scenery" aria-hidden="true">${scenePicture('projects')}</div>`);
+  }
   rememberTrigger();
   document.querySelector('#projectModal').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -916,7 +921,7 @@ window.addEventListener('scroll', () => { if (scrollQueued) return; scrollQueued
   }
   lastScrollY = yNow; if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); 
   if (!calm.matches && innerWidth > 800 && document.body.classList.contains('atlas-visible')) {
-    document.querySelector('.hero-atlas')?.style.setProperty('--rise', Math.min(46,yNow*.085).toFixed(1)+'px');
+    document.querySelector('.hero-atlas,.wp-panel')?.style.setProperty('--rise', Math.min(22,yNow*.06).toFixed(1)+'px');
   }
   const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) { value.textContent = `${progress}%`; document.querySelector('#backTop')?.setAttribute('aria-label', `返回顶部，阅读进度 ${progress}%`); } }); }, { passive: true });
 

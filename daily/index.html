@@ -7,16 +7,19 @@
 <meta property="og:title" content="每日一篇 · 笺离的个人空间"><meta property="og:image" content="https://jianli233.github.io/daily/2026-12-31.png">
 <link rel="icon" href="/images/favicon-32.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jianli-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
-<link rel="stylesheet" href="style.css?v=61a4fcd9221f">
+<link rel="stylesheet" href="style.css?v=1782dd3ee6ef">
 <script>
 const syncBar = () => document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#150c16' : '#fff1f7';
 syncBar();
 new MutationObserver(syncBar).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 </script>
+<link rel="stylesheet" href="/src/wallpapers.css?v=1782dd3ee6ef">
+<script type="module" src="/src/wallpapers.js?v=1782dd3ee6ef"></script>
 </head>
 <body><div id="progress"></div>
 <header><nav><a class="brand" href="/"><b>笺</b> 笺离 <small>JIANLI</small></a>
 <a href="./" class="now">每日一篇</a><a href="#archive">往期</a><button id="size" aria-label="切换大字阅读" aria-pressed="false">Aa</button><button id="theme" aria-label="切换明暗模式">夜读</button></nav></header>
+<div class="letter-scene" data-illustration="daily"></div>
 <main>
 <aside><div class="stamp"><img src="/images/light/light-01-thumb.webp" width="125" height="94" alt=""><span>笺离　·　JIANLI</span></div>
 <h2>每日一篇</h2>

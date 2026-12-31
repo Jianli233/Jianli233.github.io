@@ -1,0 +1,39 @@
+/* The button is a sibling of the noninteractive wallpaper, never under it. */
+.scene-open,.scene-viewer button,.scene-viewer a{font:500 13px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:inline-flex;gap:7px;justify-content:center;align-items:center;border-radius:30px;text-decoration:none;cursor:pointer;padding:0 15px;background:var(--paper);color:var(--ink);border:1px solid var(--line);min-height:42px}
+.scene-open{position:absolute;z-index:3;right:max(28px,calc((100% - 1184px)/2));top:99px;box-shadow:0 2px 12px #24162715}
+.scene-open:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
+html:has(.scene-viewer[open]){overflow:hidden}
+.scene-viewer{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#150f1a;color:#fffafc;padding:max(10px,env(safe-area-inset-top)) max(14px,3vw) max(10px,env(safe-area-inset-bottom));box-sizing:border-box;overscroll-behavior:contain}
+.scene-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.scene-viewer::backdrop{background:#150f1a}
+.scene-tools,.scene-turn{display:flex;align-items:center;gap:12px}
+.scene-tools strong{margin-right:auto;font:600 clamp(16px,2vw,22px)/1.3 "Songti SC",SimSun,serif}
+.scene-viewer button,.scene-viewer a{background:#2d2132;color:#fff3fa;border-color:#594257;min-height:44px}
+.scene-viewer button{width:44px;padding:0;font-size:23px}
+.scene-viewer :is(button,a):is(:hover,:focus-visible){background:#ffbed8;color:#241627;outline-color:#ffbed8}
+.scene-full{position:relative;display:grid;place-items:center;min-height:0;min-width:0;touch-action:pan-y pinch-zoom}
+.scene-full img{position:absolute;width:100%;height:100%;object-fit:contain;user-select:none}
+.scene-turn{justify-content:center;gap:24px;font:13px ui-monospace,Consolas,monospace;letter-spacing:.12em}
+@media(max-width:800px){.scene-open{top:88px;right:14px;padding-inline:12px;font-size:12px}.scene-tools{gap:6px}.scene-tools a{padding-inline:10px}}
+@media print,(forced-colors:active),(prefers-contrast:more){.scene-open{display:none}}
+/* Daily letters and direct article links use the same picture and viewer. */
+[data-illustration]{position:relative;isolation:isolate;overflow:clip}
+[data-illustration] .wp-portrait,[data-illustration] .wp-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 23%;pointer-events:none}
+[data-illustration] .wp-portrait{margin:auto;max-width:1380px;mask-image:linear-gradient(black 68%,transparent)}
+[data-illustration] .scene-open{top:18px}
+.letter-scene{height:clamp(240px,23vw,350px)}
+.letter-scene .wp-portrait{max-width:1100px}
+.letter-scene .scene-open{right:max(20px,calc((100% - 1050px)/2))}
+.letter-scene+main{margin-top:14px}
+.article-scene{height:clamp(250px,27vw,380px)}
+.article-scene+.seo-article{padding-top:18px}
+@media(min-width:1100px){[data-illustration] .wp-portrait{mask-image:linear-gradient(black 68%,transparent),linear-gradient(90deg,transparent,black 15%,black 88%,transparent);mask-composite:intersect}}
+@media(max-width:800px){
+  [data-illustration]{height:min(68vw,310px)}
+  [data-illustration] .wp-portrait img{object-position:50% 24%}
+  [data-illustration] .scene-open{top:12px;right:12px}
+}
+@media print,(forced-colors:active),(prefers-contrast:more){
+  [data-illustration],.reader-scenery,.reader-mobile,.studio-scenery{display:none}
+  .letter-scene+main,.article-scene+.seo-article{margin-top:32px}
+}

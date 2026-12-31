@@ -1,1 +1,1 @@
-export const assetVersion = 'f42f36c7bd34';
+export const assetVersion = '476ff0ebc7f3';
