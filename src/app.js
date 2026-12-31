@@ -12,10 +12,10 @@ function refreshLetter(){
   paint(readCache() || first)
   latest().then(paint).catch(()=>{})
 }
-window.addEventListener('pageshow',e=>{if(e.persisted)refreshLetter()})
+window.addEventListener('pageshow',e=>{if(e.persisted){closeMobileMenu();refreshLetter()}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLetter()})
-import { assetVersion } from './asset-version.js';
-import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js';
+import { assetVersion } from './asset-version.js?v=f42f36c7bd34';
+import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js?v=61a4fcd9221f';
 
 const app = document.querySelector('#app');
 let site = { eyebrow: 'JIANLI / PERSONAL SPACE', bio: '', avatar: '', nickname: '笺离 Jianli', social: [], tags: [], contacts: {} };
@@ -66,9 +66,7 @@ function updateRouteCanvas() {
   document.body.dataset.view = state.view;
   const num = document.querySelector('#routeCanvasNum'); if (num) num.textContent = meta.num;
   const tag = document.querySelector('#routeCanvasTag'); if (tag) tag.textContent = meta.tag;
-  const accents = { home: '#8fd9bf', articles: '#d6c98f', photos: '#e7b9c4', projects: '#a9c7e8', anime: '#e7b9c4', picks: '#d6c98f' };
-  document.documentElement.style.setProperty('--wp-accent', accents[state.view] || '#8fd9bf');
-  const cutin = document.querySelector('#wpCutin'); if (cutin) cutin.textContent = `${meta.num ? meta.num + ' · ' : ''}${meta.tag || 'JIANLI · PERSONAL ARCHIVE'}`;
+  document.querySelector('.wp-glow')?.style.removeProperty('--highlight');
 }
 
 function rebuildDataIndexes() {
@@ -163,66 +161,93 @@ function mobileMenu() {
   return `<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-labelledby="mobileMenuTitle" hidden><div class="mobile-menu-panel"><div class="mobile-menu-head"><div><span class="section-kicker">JIANLI SPACE</span><h2 id="mobileMenuTitle">去哪里坐一会儿</h2></div><button class="icon-btn" id="mobileMenuClose" aria-label="关闭菜单">${icon('close')}</button></div><nav class="mobile-menu-links" aria-label="移动端主导航"><a class="mobile-menu-link nav-link daily-link" href="/daily/">每日一篇</a>${links.map(([id, label]) => `<button class="mobile-menu-link nav-link ${id === state.view ? 'active' : ''}" data-view="${id}"><span>${label}</span><span aria-hidden="true">↗</span></button>`).join('')}</nav><div class="mobile-menu-foot"><span>主题</span><button class="theme-choice" id="mobileThemeToggle" type="button">${icon('moon', 16)}<span>切换明暗</span></button></div></div></div>`;
 }
 
-function wallpaper() {
-  return `<div class="wallpaper" id="wallpaper" aria-hidden="true"><div class="wp-base"></div><div class="wp-glow wp-glow-a"></div><div class="wp-glow wp-glow-b"></div><div class="wp-grid"></div><div class="wp-tone wp-tone-a"></div><div class="wp-tone wp-tone-b"></div><div class="wp-lines"></div><div class="wp-sparkles"><i style="--i:0;--x:6;--y:18;--s:16;--d:4.2;--p:12"></i><i style="--i:1;--x:14;--y:44;--s:10;--d:5.6;--p:8"></i><i style="--i:2;--x:24;--y:72;--s:22;--d:6.4;--p:16"></i><i style="--i:3;--x:78;--y:12;--s:14;--d:4.8;--p:10"></i><i style="--i:4;--x:86;--y:38;--s:20;--d:5.2;--p:14"></i><i style="--i:5;--x:92;--y:66;--s:12;--d:6.8;--p:9"></i><i style="--i:6;--x:34;--y:90;--s:18;--d:5.9;--p:13"></i><i style="--i:7;--x:66;--y:84;--s:10;--d:4.5;--p:7"></i><i style="--i:8;--x:48;--y:26;--s:14;--d:6.1;--p:11"></i></div><div class="wp-cutin"><b id="wpCutin">JIANLI · PERSONAL ARCHIVE</b></div>${['home', 'articles', 'photos', 'projects', 'anime', 'picks'].map((view) => `<div class="wp-panel" data-route="${view}"></div>`).join('')}<div class="wp-vinyl" id="wpVinyl"><img id="wpVinylImg" alt="" width="500" height="500" decoding="async" /></div><div class="wp-shutter"></div><span class="wp-hud" id="wpHud"></span></div>`;
+const calm = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)');
+const finePointer = matchMedia('(pointer: fine) and (width > 800px)');
+const hues = ['var(--pink)', 'var(--violet)', 'var(--ice)', '#ff95c4', '#afa1ff', '#ffa7cb', '#95bfff', '#fd79b6'];
+function portrait() {
+  return `<picture class="wp-portrait">
+    <source media="(max-width: 800px)" width="768" height="960" srcset="${assetUrl('/images/wallpaper/aemeath-mobile.webp')}">
+    <img width="1254" height="1254" fetchpriority="high" alt="" src="${assetUrl('/images/wallpaper/aemeath-desktop.webp')}">
+  </picture>`;
 }
-function wallpaperPanelMarkup(view) {
-  if (view === 'home') {
-    const dates = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date))).map((item) => String(item.date).replaceAll('-', '.'));
-    const frames = photos.slice(0, 22).map((item) => item.id.replace('light-', '')).join(' · ');
-    return `<div class="wp-sheet">${dates.map((date, index) => `<i style="--i:${index}">${date}</i>`).join('')}</div><div class="wp-strip"><b>${frames} · ${frames}</b></div>`;
-  }
-  if (view === 'articles') return `<ol class="wp-manuscripts">${articles.map((item, index) => `<li style="--i:${index}"><small>${String(item.date).replaceAll('-', '.')}</small><b>${item.title}</b><em>${item.category}</em></li>`).join('')}</ol>`;
-  if (view === 'photos') return `<ol class="wp-contacts">${photoGroups.map((group, index) => `<li style="--i:${index}"><small>${String(index + 1).padStart(2, '0')}</small><b>${group.title}</b><em>${group.items.map((id) => id.replace('light-', '')).join(' · ')}</em></li>`).join('')}</ol>`;
-  if (view === 'projects') return `<ol class="wp-blueprints">${projects.map((item, index) => `<li style="--i:${index}"><small>${item.index}</small><b>${item.title}</b><em>${item.type}</em></li>`).join('')}</ol>`;
-  if (view === 'anime') {
-    const row = anime.map((item) => `<span>${item.title}</span>`).join('');
-    const back = [...anime].reverse().map((item) => `<span>${item.title}</span>`).join('');
-    return `<div class="wp-marquee"><b>${row}</b><b aria-hidden="true">${row}</b></div><div class="wp-marquee is-reverse"><b>${back}</b><b aria-hidden="true">${back}</b></div>`;
-  }
-  if (view === 'picks') return `<ol class="wp-vinyls">${musicPlaylists.map((playlist, index) => `<li style="--i:${index}"><i></i><b>${playlist.title}</b><em>${playlist.count} 首 · ${playlist.totalDuration}</em></li>`).join('')}</ol>`;
-  return '';
+function wallpaper() {
+  return `<div class="wallpaper" id="wallpaper" aria-hidden="true">
+    <div class="wp-grid"></div><div class="wp-glow"></div>
+    <div class="wp-panel"></div><div class="wp-vinyl"><img id="wpVinylImg" alt="" width="500" height="500" decoding="async"></div>
+    <div class="wp-sweep"></div></div>`;
+}
+function heroAtlas() {
+  const petals = Array.from({length:16}, (_,i) =>
+    `<i style="left:${(i*43+3)%99}%;top:${(i*23+15)%94}%;animation-delay:-${i*2.7}s;animation-duration:${10+i%6}s"></i>`).join('');
+  return `<div class="hero-atlas" aria-hidden="true">
+    <div class="wp-orbit">
+      <svg viewBox="0 0 600 600" fill="none" stroke="currentColor">
+        <circle cx="300" cy="300" r="292" opacity=".35"/>
+        <circle cx="300" cy="300" r="280" stroke-width="9" stroke-dasharray="1 8.774" opacity=".65"/>
+        <circle cx="300" cy="300" r="257" stroke-dasharray="320 40 11 12 65 32" stroke-width="1.5"/>
+        <circle cx="300" cy="300" r="247" stroke="var(--ice)" stroke-width="5" stroke-dasharray="130 640"/>
+        <path d="M300 0v20M300 580v20M0 300h20M580 300h20" stroke-width="3"/>
+        <path d="M513 76l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="wp-figure">${portrait()}</div>
+    <div class="wp-petals">${petals}</div>
+    <span class="wp-hud">JL &nbsp; / &nbsp; ${photos.length} FRAMES &nbsp; + &nbsp; ${photoGroups.length} GROUPS</span>
+  </div>`;
+}
+let sceneObserver;
+function syncRecord(track) {
+  if (!track) return;
+  document.querySelector('#wpVinylImg').src = assetUrl(track.cover);
+  document.body.dataset.wpTrack = String(track.id);
+  document.body.style.setProperty('--record', hues[featuredMusic.indexOf(track)] || hues[0]);
 }
 function renderWallpaperPanel() {
-  const panel = document.querySelector(`#wallpaper .wp-panel[data-route="${state.view}"]`);
-  if (!panel || panel.dataset.ready === 'true') return;
-  panel.innerHTML = wallpaperPanelMarkup(state.view);
-  panel.dataset.ready = 'true';
-  const vinyl = document.querySelector('#wpVinylImg');
-  if (vinyl && !vinyl.getAttribute('src') && featuredMusic.length) vinyl.src = assetUrl(currentMusic().cover);
+  sceneObserver?.disconnect();
+  const body = document.body;
+  body.classList.remove('record-visible','atlas-visible');
+  document.querySelector('.wp-panel').innerHTML = state.view === 'home' ? '' : portrait();
+  if (state.view !== 'home') return;
+  syncRecord(currentMusic());
+  const atlas = document.querySelector('.hero-atlas');
+  const music = document.querySelector('#homeMusic');
+  sceneObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.target.isConnected) continue;
+      body.classList.toggle(entry.target === atlas ? 'atlas-visible' : 'record-visible',entry.isIntersecting);
+    }
+  });
+  sceneObserver.observe(atlas);
+  sceneObserver.observe(music);
 }
 function bindWallpaperPointer() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
   let frame = 0;
-  window.addEventListener('pointermove', (event) => {
-    if (event.pointerType && event.pointerType !== 'mouse') return;
-    if (frame) return;
+  window.addEventListener('pointermove', event => {
+    if (calm.matches || !finePointer.matches || event.pointerType !== 'mouse' || frame || document.hidden) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      const root = document.documentElement;
-      root.style.setProperty('--wp-x', ((event.clientX / window.innerWidth - .5) * 2).toFixed(3));
-      root.style.setProperty('--wp-y', ((event.clientY / window.innerHeight - .5) * 2).toFixed(3));
+      const layer = document.querySelector('body.atlas-visible .hero-atlas,body:not([data-view=home]) .wp-panel');
+      if (!layer) return;
+      layer.style.setProperty('--dx', ((event.clientX / innerWidth - .5)*18).toFixed(1)+'px');
+      layer.style.setProperty('--dy', ((event.clientY / innerHeight - .5)*12).toFixed(1)+'px');
     });
-  }, { passive: true });
+  }, {passive:true});
 }
-let wallpaperFocusBound = false;
 function bindWallpaperFocus() {
-  if (wallpaperFocusBound) return;
-  wallpaperFocusBound = true;
-  const palette = ['#8fd9bf', '#e7c3a8', '#d9b7c9', '#b9cfe8', '#d6c98f'];
-  const selector = '.article-card,.content-card,.project-card,.memory-group,.anime-card,.music-pick,.feature,.project-node,.hero-archive-node';
-  const apply = (event) => {
-    const node = event.target instanceof Element ? event.target.closest(selector) : null;
-    if (!node) return;
-    const index = [...document.querySelectorAll(selector)].indexOf(node);
-    document.documentElement.style.setProperty('--wp-accent', palette[Math.abs(index) % palette.length]);
-    document.body.dataset.wpFocus = 'true';
-  };
-  const clear = (event) => { if (event.target instanceof Element && event.target.closest(selector)) document.body.dataset.wpFocus = 'false'; };
-  document.addEventListener('pointerover', apply, { passive: true });
-  document.addEventListener('focusin', apply, { passive: true });
-  document.addEventListener('pointerout', clear, { passive: true });
-  document.addEventListener('focusout', clear, { passive: true });
+  const selector = '.article-card,.content-card,.project-card,.memory-group,.anime-card,.music-pick,.feature,.project-node,.hero-archive-node,.letter-card,.letter-strip,.quote-card,.hero-card,.hero-cta .btn';
+  let hovered, focused;
+  function highlight(event) {
+    const target = /out$/.test(event.type) ? event.relatedTarget : event.target;
+    const next = target instanceof Element ? target.closest(selector) : null;
+    if (event.type.startsWith('pointer')) hovered = next;
+    else focused = next;
+    const card = hovered?.isConnected ? hovered : focused;
+    const glow = document.querySelector('.wp-glow');
+    if (!card?.isConnected) { glow.style.removeProperty('--highlight'); return; }
+    const index = Array.prototype.indexOf.call(card.parentElement.children,card);
+    glow.style.setProperty('--highlight',hues[(index+1)%hues.length]);
+  }
+  for (const type of ['pointerover','pointerout','focusin','focusout']) document.addEventListener(type,highlight,{passive:true});
 }
 function heroArchive() {
   const sorted = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -242,23 +267,11 @@ function heroArchive() {
     <div class="hero-archive-foot"><span>JL · PERSONAL RECORD</span><span>${String(articles.length).padStart(2, '0')} NOTES · ${photos.length} FRAMES · ${anime.length} ANIME · ${String(projects.length).padStart(2, '0')} BUILDS</span></div>
   </nav>`;
 }
-function atlasPrint(id, className) {
-  const item = photoById.get(id);
-  if (!item) return '';
-  const group = photoGroups.find((entry) => entry.id === item.groupId);
-  return `<figure class="atlas-print ${className}"><div class="atlas-card"><img src="${assetUrl(item.image)}" alt="" width="${item.width}" height="${item.height}" loading="eager" decoding="async" fetchpriority="low" /><figcaption><b>${group ? group.title : item.alt}</b><span>JL-${id.replace('light-', '')}/${photos.length}</span></figcaption></div></figure>`;
-}
 function heroUpdated() {
   return '<a class="hero-updated" href="/daily/">UPDATED <time data-letter-date></time> · 读当天来信</a>';
 }
 function hero() {
   return `<section class="hero" id="top">
-  <div class="hero-grid" aria-hidden="true"></div>
-  <div class="hero-atlas" aria-hidden="true">
-    <span class="atlas-watermark">JIANLI · ARCHIVE <b>2021 — 2026</b></span>
-    <div class="atlas-filmbar"><span>JIANLI FILM 01</span><span>${photos.length} EXPOSURES · ${photoGroups.length} GROUPS</span></div>
-    ${atlasPrint('light-01', 'atlas-print-a')}${atlasPrint('light-45', 'atlas-print-b')}${atlasPrint('light-62', 'atlas-print-c')}
-  </div>
   <div class="hero-inner">
     <div class="hero-copy">
       <div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div>
@@ -273,13 +286,12 @@ function hero() {
       <div class="quote-card"><div class="quote-label">${icon('quote', 14)} 座右铭 / MOTTO</div><button id="newQuote" type="button">换一句 ${icon('spark', 12)}</button><p id="quoteText">${quotes[0]}</p></div>
     </div>
     <div class="hero-stage">
-      <div class="hero-orbit" aria-hidden="true"></div>
-      <div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div>
-      <div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div>
+      ${heroAtlas()}
+      <div class="hero-signature"><div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div>
+      <div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div>
     </div>
     ${heroArchive()}
   </div>
-  <div class="hero-scroll" aria-hidden="true"><i></i>SCROLL TO EXPLORE</div><div class="hero-curve" aria-hidden="true"></div>
 </section>`;
 }
 function sidebar() {
@@ -289,9 +301,9 @@ function sidebar() {
 function features() {
   const annualPick = anime.find((item) => item.id === 'bocchi') || anime[0];
   const featureItems = [
-    { label: 'PINNED / 01', title: projects[0].title, text: projects[0].short, image: projects[0].cover, color: '#bce8d9', view: 'projects' },
-    { label: 'FROM THE NOTEBOOK', title: '《末日三问》的毁灭美学', text: '十二集只写一个人，也够了。', image: articles[1].cover, color: '#d5c99e', view: 'articles' },
-    { label: '2022 / TOP 1', title: annualPick.title, text: '从日志里翻出来的年度第一，也是我的推荐番剧。', image: '/images/anime/banners/bocchi.webp', color: '#e4b8c1', view: 'anime' }
+    { label: 'PINNED / 01', title: projects[0].title, text: projects[0].short, image: projects[0].cover, color: 'var(--mint)', view: 'projects' },
+    { label: 'FROM THE NOTEBOOK', title: '《末日三问》的毁灭美学', text: '十二集只写一个人，也够了。', image: articles[1].cover, color: 'var(--ice)', view: 'articles' },
+    { label: '2022 / TOP 1', title: annualPick.title, text: '从日志里翻出来的年度第一，也是我的推荐番剧。', image: '/images/anime/banners/bocchi.webp', color: 'var(--violet)', view: 'anime' }
   ];
   return `<div class="feature-grid">${featureItems.map((item) => `<button class="feature" style="--feature-image:url('${assetUrl(item.image)}');--feature-color:${item.color}" data-feature-view="${item.view}"><span class="feature-tag">${item.label}</span><span class="feature-arrow">${icon('arrow', 14)}</span><div class="feature-body"><h3>${item.title}</h3><p>${item.text}</p></div></button>`).join('')}</div>`;
 }
@@ -508,6 +520,7 @@ function toggleTheme() {
   root.classList.add('theme-switching');
   document.body.classList.remove('wp-shutter'); void document.body.offsetWidth; document.body.classList.add('wp-shutter');
   root.dataset.theme = next;
+  document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#150c16' : '#fff1f7';
   try { localStorage.setItem('jianli-theme', next); } catch {}
   updateThemeIcons();
   announce(next === 'dark' ? '已切换到深色主题' : '已切换到浅色主题');
@@ -542,7 +555,7 @@ function openArticle(id) {
   document.querySelectorAll('.reader-toc a').forEach((link) => link.addEventListener('click', (event) => {
     event.preventDefault();
     const target = document.querySelector(link.getAttribute('href'));
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target?.scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'start' });
   }));
   bindImageStates();
   rememberTrigger();
@@ -742,7 +755,7 @@ function selectMusic(id) {
   const from = document.querySelector('#musicFrom'); if (from) from.textContent = `${track.playlist} · 自建歌单`;
   const mode = document.querySelector('#musicMode'); if (mode) { mode.textContent = track.full ? '完整可听' : '官方试听'; mode.className = `music-mode ${track.full ? 'is-full' : 'is-preview'}`; }
   const frame = document.querySelector('#musicFrame'); if (frame) { frame.title = `QQ 音乐官方播放器：${track.title}`; frame.src = musicEmbedUrl(track); }
-  const vinyl = document.querySelector('#wpVinylImg'); if (vinyl) { vinyl.src = assetUrl(track.cover); document.body.dataset.wpTrack = String(track.id); }
+  syncRecord(track);
   const note = document.querySelector('#musicPreviewNote'); if (note) note.textContent = track.full ? '完整曲目可播放整首。' : '官方试听约 60 秒，达到试听上限后会自动停止。';
   const link = document.querySelector('#musicPlaylistLink'); if (link) { link.href = playlist.shareUrl; link.textContent = `打开《${playlist.title}》完整歌单 ↗`; }
   document.querySelectorAll('#homeMusic .music-pick').forEach((button) => { const active = button.dataset.musicId === id; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
@@ -751,20 +764,22 @@ function selectMusic(id) {
 function bindEvents() {
   bindWallpaperPointer();
   bindWallpaperFocus();
-  document.addEventListener('visibilitychange', () => document.body.classList.toggle('wp-paused', document.hidden));
+  const pause = () => document.body.classList.toggle('wp-paused', document.hidden);
+  document.addEventListener('visibilitychange', pause);
+  pause();
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelector('#themeToggle')?.addEventListener('click', toggleTheme); document.querySelector('#floatingTheme')?.addEventListener('click', toggleTheme);
   document.querySelector('#menuToggle')?.addEventListener('click', () => { if (document.querySelector('#mobileMenu')?.classList.contains('open')) closeMobileMenu(); else openMobileMenu(); });
   document.querySelector('#mobileMenuClose')?.addEventListener('click', () => closeMobileMenu());
   document.querySelector('#mobileMenu')?.addEventListener('click', (event) => { if (event.target.id === 'mobileMenu') closeMobileMenu(); });
   document.querySelector('#mobileThemeToggle')?.addEventListener('click', toggleTheme);
-  document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
+  document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'start' })));
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => closeModal(button.dataset.close)));
   document.querySelector('#articleDrawer')?.addEventListener('click', (event) => { if (event.target.id === 'articleDrawer') closeModal('articleDrawer'); });
   document.querySelector('#lightbox')?.addEventListener('click', (event) => { if (event.target.id === 'lightbox') closeModal('lightbox'); });
   document.querySelector('#projectModal')?.addEventListener('click', (event) => { if (event.target.id === 'projectModal') closeModal('projectModal'); });
   document.querySelector('#prevPhoto')?.addEventListener('click', () => stepPhoto(-1)); document.querySelector('#nextPhoto')?.addEventListener('click', () => stepPhoto(1));
-  document.querySelector('#backTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.querySelector('#backTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' }));
   const lightbox = document.querySelector('#lightbox');
   let touchX = 0, touchY = 0;
   lightbox?.addEventListener('touchstart', (event) => { const touch = event.changedTouches[0]; touchX = touch.clientX; touchY = touch.clientY; }, { passive: true });
@@ -773,35 +788,13 @@ function bindEvents() {
     if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) stepPhoto(dx < 0 ? 1 : -1);
   }, { passive: true });
 }
-function bindHeroMotion() {
-  const hero = document.querySelector('.hero');
-  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
-  let frame = 0;
-  const reset = () => {
-    hero.style.setProperty('--hero-px', '0');
-    hero.style.setProperty('--hero-py', '0');
-  };
-  hero.addEventListener('pointermove', (event) => {
-    if (event.pointerType && event.pointerType !== 'mouse') return;
-    const rect = hero.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width - .5) * 2;
-    const y = ((event.clientY - rect.top) / rect.height - .5) * 2;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      hero.style.setProperty('--hero-px', x.toFixed(3));
-      hero.style.setProperty('--hero-py', y.toFixed(3));
-    });
-  }, { passive: true });
-  hero.addEventListener('pointerleave', reset, { passive: true });
-}
 let space3dCleanup = null;
 function bindCurrentViewEvents() {
   document.querySelector('#newQuote')?.addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % quotes.length; const node = document.querySelector('#quoteText'); if (!node) return; node.textContent = quotes[state.quoteIndex]; node.classList.remove('quote-refresh'); void node.offsetWidth; node.classList.add('quote-refresh'); });
   space3dCleanup?.();
   space3dCleanup = null;
-  bindHeroMotion();
   document.querySelectorAll('#mainContent [data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
-  document.querySelectorAll('#mainContent [data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
+  document.querySelectorAll('#mainContent [data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'start' })));
   const search = document.querySelector('#articleSearch');
   search?.addEventListener('input', (event) => {
     state.articleQuery = event.target.value;
@@ -921,7 +914,11 @@ window.addEventListener('scroll', () => { if (scrollQueued) return; scrollQueued
     if (yNow > 180 && yNow > lastScrollY + 8 && !busy) header.classList.add('is-hidden');
     else if (yNow < lastScrollY - 8 || yNow < 80) header.classList.remove('is-hidden');
   }
-  lastScrollY = yNow; if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); document.documentElement.style.setProperty('--wp-y-px', String(Math.round(window.scrollY))); const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const hud = document.querySelector('#wpHud'); if (hud) hud.textContent = `FILM ${String(progress).padStart(2, '0')}% · ${(routeMeta[state.view] || routeMeta.home).label}`; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) { value.textContent = `${progress}%`; document.querySelector('#backTop')?.setAttribute('aria-label', `返回顶部，阅读进度 ${progress}%`); } }); }, { passive: true });
+  lastScrollY = yNow; if (state.view === 'home') header?.classList.toggle('on-hero', window.scrollY < 50); 
+  if (!calm.matches && innerWidth > 800 && document.body.classList.contains('atlas-visible')) {
+    document.querySelector('.hero-atlas')?.style.setProperty('--rise', Math.min(46,yNow*.085).toFixed(1)+'px');
+  }
+  const total = document.documentElement.scrollHeight - window.innerHeight; const progress = total > 0 ? Math.min(100, Math.round(window.scrollY / total * 100)) : 0; const circle = document.querySelector('#progressCircle'); if (circle) circle.style.strokeDashoffset = `${113 - (113 * progress / 100)}`; const value = document.querySelector('#progressValue'); if (value) { value.textContent = `${progress}%`; document.querySelector('#backTop')?.setAttribute('aria-label', `返回顶部，阅读进度 ${progress}%`); } }); }, { passive: true });
 
 let savedTheme = null; try { savedTheme = localStorage.getItem('jianli-theme'); } catch {} if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
 const initialView = location.hash.startsWith('#/') ? location.hash.slice(2) : 'home';

@@ -1,5 +1,5 @@
 {
-  "version": "a709724cb053",
+  "version": "f42f36c7bd34",
   "cachePolicy": "query-versioned",
   "files": [
     {
@@ -1081,6 +1081,16 @@
       "path": "street.svg",
       "bytes": 1093,
       "sha256": "16aa7203f3386c8932500cf16639e66c220e578bf90261716ca6fc061d908682"
+    },
+    {
+      "path": "wallpaper/aemeath-desktop.webp",
+      "bytes": 302424,
+      "sha256": "23f018cc16b076e35d3d32f95f428ca65d8e9279fd75b2519ee9d9127743a95c"
+    },
+    {
+      "path": "wallpaper/aemeath-mobile.webp",
+      "bytes": 155024,
+      "sha256": "b5d16f799738dc67324f89a1cb942a866f93b5738b0064ea38a8498399f09f7d"
     }
   ]
 }

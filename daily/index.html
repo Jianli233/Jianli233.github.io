@@ -1,12 +1,18 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff1f7">
 <title>每日一篇 · 笺离的个人空间</title>
 <meta name="description" content="每天一封写给来访者的信：一段故事或一个科学发现，配一幅原创插画，外加几句写在篇末的话。">
 <meta property="og:title" content="每日一篇 · 笺离的个人空间"><meta property="og:image" content="https://jianli233.github.io/daily/2026-12-31.png">
 <link rel="icon" href="/images/favicon-32.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jianli-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
-<link rel="stylesheet" href="style.css?v=art2">
+<link rel="stylesheet" href="style.css?v=61a4fcd9221f">
+<script>
+const syncBar = () => document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#150c16' : '#fff1f7';
+syncBar();
+new MutationObserver(syncBar).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
 </head>
 <body><div id="progress"></div>
 <header><nav><a class="brand" href="/"><b>笺</b> 笺离 <small>JIANLI</small></a>

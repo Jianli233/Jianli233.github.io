@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d332c" />
+    <meta name="theme-color" content="#fff1f7" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="笺离的个人空间" />
@@ -13,21 +13,22 @@
     <meta name="twitter:card" content="summary" />
     <meta name="description" content="笺离的个人空间｜每日一篇，写给路过这里的信。这里有九篇日志、三十部动画的私人片单、六十三张分组成册的光影记录，以及作品与生活切片。" />
     <link rel="canonical" href="https://jianli233.github.io/" />
+    <link rel="preload" as="image" fetchpriority="high" media="(max-width: 800px)" href="/images/wallpaper/aemeath-mobile.webp?v=f42f36c7bd34" />
+    <link rel="preload" as="image" fetchpriority="high" media="(width > 800px)" href="/images/wallpaper/aemeath-desktop.webp?v=f42f36c7bd34" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon-192.png" />
-    <script>try{const t=localStorage.getItem('jianli-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script>try{const t=localStorage.getItem('jianli-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#150c16'}}catch(e){}</script>
     <title>笺离的个人空间 · Jianli</title>
-    <link rel="stylesheet" href="./src/styles-core.min.css" />
-    <link rel="stylesheet" href="./src/styles-components.min.css" />
-    <link rel="stylesheet" href="./src/styles-redesign.min.css" />
-    <link rel="stylesheet" href="./src/daily.css" />
+    <link rel="stylesheet" href="./src/styles-core.min.css?v=61a4fcd9221f" />
+    <link rel="stylesheet" href="./src/styles-components.min.css?v=61a4fcd9221f" />
+    <link rel="stylesheet" href="./src/styles-redesign.min.css?v=61a4fcd9221f" />
+    <link rel="stylesheet" href="./src/daily.css?v=61a4fcd9221f" />
   </head>
   <body>
-    <div class="noise" aria-hidden="true"></div>
     <section id="seoIntro" hidden><h1>笺离的个人空间</h1><p>把喜欢的事，做成自己的风景。这里有九篇日志、六十三张光影记录、三十部番剧、三个作品与三份 QQ 音乐自建歌单。</p></section>
     <div id="app"></div>
-    <noscript><a href="/daily/">每日一篇</a><p style="max-width:42em;margin:12vh auto;padding:0 24px;font:16px/1.9 system-ui,sans-serif;color:#14322b">笺离的个人空间需要启用 JavaScript 才能显示内容。这里有九篇日志、六十三张光影记录、三十部番剧和三份自建歌单；也可以直接访问 <a href="https://github.com/Jianli233">GitHub</a>。</p></noscript>
-    <script type="module" src="./src/app.js?v=letters-art2"></script>
+    <noscript><a href="/daily/">每日一篇</a><p style="max-width:42em;margin:12vh auto;padding:0 24px;font:16px/1.9 system-ui,sans-serif;color:CanvasText">笺离的个人空间需要启用 JavaScript 才能显示内容。这里有九篇日志、六十三张光影记录、三十部番剧和三份自建歌单；也可以直接访问 <a href="https://github.com/Jianli233">GitHub</a>。</p></noscript>
+    <script type="module" src="./src/app.js?v=aemeath-61a4fcd9221f"></script>
   </body>
 </html>

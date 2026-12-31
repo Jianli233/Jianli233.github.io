@@ -6,10 +6,8 @@
 const esc = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const pad2 = (value) => String(value).padStart(2, '0');
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
-const flatMode = () => {
-  if (typeof matchMedia !== 'function') return true;
-  return matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(min-width: 760px)').matches;
-};
+const flatPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more), (width < 760px)');
+const flatMode = () => flatPreference?.matches ?? true;
 const watchVisible = (node, callback) => {
   if (typeof IntersectionObserver !== 'function') { callback(true); return null; }
   const observer = new IntersectionObserver((entries) => {
@@ -572,7 +570,7 @@ function bindSpaceResize() {
   if (resizeBound) return;
   resizeBound = true;
   let frame = 0;
-  window.addEventListener('resize', () => {
+  flatPreference?.addEventListener('change', () => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;

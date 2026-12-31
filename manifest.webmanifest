@@ -3,8 +3,8 @@
   "short_name": "笺离空间",
   "start_url": "./#/home",
   "display": "standalone",
-  "background_color": "#f5f7f4",
-  "theme_color": "#0d332c",
+  "background_color": "#fffafc",
+  "theme_color": "#fff1f7",
   "lang": "zh-CN",
   "icons": [
     {
