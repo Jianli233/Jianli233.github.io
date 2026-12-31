@@ -34,3 +34,8 @@ footer{padding:28px 32px;border-top:1px solid var(--line);border-bottom:0}
 #afterword{margin:2.4em 0 1em;padding-top:1.35em;border-top:1px solid var(--line);font-size:1.22em;color:var(--green);line-height:1.55;break-after:avoid}
 #afterword::before{content:"";display:block;width:2.25em;height:3px;background:var(--green);margin:calc(-1.35em - 2px) 0 1.35em}
 #afterword~p{margin:1em 0;line-height:1.95}
+
+#picture{margin:1.7rem 0 2rem}
+#drawing{display:block;width:100%;height:auto;aspect-ratio:auto 3/2;border-radius:3px}
+#body p{margin:.86em 0;text-align:justify;text-justify:inter-ideograph;line-break:strict}
+@media(max-width:800px){#picture{margin:1.25rem 0}#body p{line-height:1.96}}

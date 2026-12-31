@@ -1,7 +1,9 @@
-import {first,latest,readCache} from './daily-feed.js'
+import {first,latest,readCache,art} from './daily-feed.js?v=art1'
 function refreshLetter(){
   if(!document.querySelector('[data-letter-title]'))return
   const paint=a=>{
+    const cover=document.querySelector('.letter-card img')
+    if(cover && art(a) && cover.src!==art(a)) cover.src=art(a)
     document.querySelectorAll('[data-letter-title]').forEach(el=>el.textContent=a.title)
     document.querySelectorAll('[data-letter-summary]').forEach(el=>el.textContent=a.summary)
     document.querySelectorAll('[data-letter-date]').forEach(el=>{el.dateTime=a.date;el.textContent=a.date.replaceAll('-','.')})
@@ -314,7 +316,7 @@ function musicLounge() {
 }
 
 function homeView() {
-  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　GPT 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img src="/images/light/light-01-thumb.webp" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
+  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　GPT 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img src="/daily/2026-12-31.png" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
 }
 
 function articlesView() {

@@ -1,4 +1,4 @@
-import {feed,first,latest,readCache,remember} from '../src/daily-feed.js?v=note1'
+import {feed,first,latest,readCache,remember,art} from '../src/daily-feed.js?v=art1'
 const $=s=>document.querySelector(s),root=document.documentElement
 const noteHeading='写完之后，我还想和你聊两句'
 const requested=new URLSearchParams(location.search).get('date')
@@ -31,12 +31,19 @@ function show(a){
  $('time').dateTime=a.date;$('time').textContent=a.date.replaceAll('-','.')
  $('#sign').textContent=a.date;$('#tag').textContent=a.tag
  $('#minutes').textContent='约 '+Math.ceil(a.paragraphs.join('').length/310)+' 分钟'
+ const drawing=$('#drawing'),src=art(a)
+ $('#picture').hidden=!src
+ if(src){
+  drawing.alt=a.imageAlt
+  drawing.onload=()=>{progress();if(location.hash==='#afterword' && $('#afterword'))$('#afterword').scrollIntoView()}
+  if(drawing.src!==src)drawing.src=src
+ }else drawing.removeAttribute('src')
  $('#body').replaceChildren();$('#sources').replaceChildren()
  a.paragraphs.forEach(p=>{
   if(p===noteHeading){
    text('h2',p,$('#body')).id='afterword'
   }else{
-   text(a.date===first.date && p.startsWith('从第十七秒往回看')?'blockquote':'p',p,$('#body'))
+   text('p',p,$('#body'))
   }
  })
  if(location.hash==='#afterword' && $('#afterword'))$('#afterword').scrollIntoView()
@@ -72,7 +79,7 @@ async function start(){
  if(preview){show(preview);note.textContent=""}
  try{
  let a=requested?await feed('/article?date='+encodeURIComponent(requested)):await latest()
- if(!current||a.date!==current.date||JSON.stringify(a.paragraphs)!==JSON.stringify(current.paragraphs))show(a)
+ if(!current||JSON.stringify(a)!==JSON.stringify(current))show(a)
  note.textContent='';remember(a)
  }catch(err){
  note.textContent=current?'暂时无法更新，正在显示已保存的文章。':err.message==='404'?'这一天没有收录文章。':'取信失败。'
