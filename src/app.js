@@ -1,4 +1,4 @@
-import {first,latest,readCache,art} from './daily-feed.js?v=art1'
+import {first,latest,readCache,art} from './daily-feed.js?v=art2'
 function refreshLetter(){
   if(!document.querySelector('[data-letter-title]'))return
   const paint=a=>{
@@ -7,6 +7,7 @@ function refreshLetter(){
     document.querySelectorAll('[data-letter-title]').forEach(el=>el.textContent=a.title)
     document.querySelectorAll('[data-letter-summary]').forEach(el=>el.textContent=a.summary)
     document.querySelectorAll('[data-letter-date]').forEach(el=>{el.dateTime=a.date;el.textContent=a.date.replaceAll('-','.')})
+    document.querySelectorAll('[data-letter-author]').forEach(el=>el.textContent=a.author||'笺离')
   }
   paint(readCache() || first)
   latest().then(paint).catch(()=>{})
@@ -268,7 +269,7 @@ function hero() {
         <a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a>
         <button class="btn btn-ghost" type="button" data-scroll="homeMusic">${icon('music', 16)} 听一首</button>
       </div>
-      <a class="letter-strip" title="阅读 GPT 写给你的信" href="/daily/"><b>每日一篇 · GPT</b><span data-letter-title>GPT 写给你的信</span></a><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span>${heroUpdated()}</div>
+      <a class="letter-strip" title="阅读每日一篇" href="/daily/"><b>每日一篇</b><span data-letter-title>每日一篇 · 写给路过这里的你</span></a><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span>${heroUpdated()}</div>
       <div class="quote-card"><div class="quote-label">${icon('quote', 14)} 座右铭 / MOTTO</div><button id="newQuote" type="button">换一句 ${icon('spark', 12)}</button><p id="quoteText">${quotes[0]}</p></div>
     </div>
     <div class="hero-stage">
@@ -316,7 +317,7 @@ function musicLounge() {
 }
 
 function homeView() {
-  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　GPT 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img src="/daily/2026-12-31.png" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
+  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　<span data-letter-author>笺离</span> 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img src="/daily/2027-01-01.png" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
 }
 
 function articlesView() {

@@ -1,4 +1,4 @@
-import {feed,first,latest,readCache,remember,art} from '../src/daily-feed.js?v=art1'
+import {feed,first,latest,readCache,remember,art} from '../src/daily-feed.js?v=art2'
 const $=s=>document.querySelector(s),root=document.documentElement
 const noteHeading='写完之后，我还想和你聊两句'
 const requested=new URLSearchParams(location.search).get('date')
@@ -30,6 +30,7 @@ function show(a){
  $('h1').textContent=a.title
  $('time').dateTime=a.date;$('time').textContent=a.date.replaceAll('-','.')
  $('#sign').textContent=a.date;$('#tag').textContent=a.tag
+ $('#byline').textContent=(a.author||'笺离')+' 撰写';$('#sender').textContent=a.author||'笺离'
  $('#minutes').textContent='约 '+Math.ceil(a.paragraphs.join('').length/310)+' 分钟'
  const drawing=$('#drawing'),src=art(a)
  $('#picture').hidden=!src
