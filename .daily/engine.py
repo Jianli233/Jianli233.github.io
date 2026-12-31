@@ -332,6 +332,9 @@ def validate_article(art, expect_date, allowed, genre, recent):
                 if re.search(r"^\s*#{1,6}\s|\*\*|__|\[[^\]]+\]\([^)]+\)", p):
                     errs.append("段落不能含 Markdown 标记")
                     break
+                if not re.search(r"[。！？…!?．\.\"”」』）)]$", p.strip()):
+                    errs.append("有段落没有用完整句子收尾（可能被截断）：“…" + p.strip()[-16:] + "”")
+                    break
             bl = sum(clen(p) for p in body)
             af = sum(clen(p) for p in after)
             tt = bl + clen(HEADING) + af
