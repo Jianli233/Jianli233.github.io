@@ -21,7 +21,7 @@ LATEST = DATA / "latest.json"
 CHECKS = DATA / "checks"
 TZ = timezone(timedelta(hours=8))
 GENRES = ["科普", "历史", "随笔", "虚构故事", "认知"]
-FIRST_DAY = date(2026, 12, 31)
+REF_DAY = date(2027, 1, 1)
 UA = {"User-Agent": "JianliDailyBot/1.0 (https://jianli233.github.io/daily/)"}
 REPO = os.environ.get("GITHUB_REPOSITORY", "Jianli233/Jianli233.github.io")
 
@@ -93,95 +93,91 @@ def llm_chat(messages, max_tokens=3800, temperature=0.85):
     raise RuntimeError("LLM failed: " + str(last_err))
 
 
-def extract_json(text):
-    if not text:
-        return None
-    t = text.strip()
-    fence = chr(96) * 3
-    t = re.sub(r"^" + fence + r"(?:json)?\s*", "", t)
-    t = re.sub(r"\s*" + fence + r"$", "", t)
-    s = t.find("{")
-    e = t.rfind("}")
-    if s < 0 or e <= s:
-        return None
-    try:
-        return json.loads(t[s:e + 1])
-    except Exception:
-        return None
-
-
 # ----------------------------------------------------------------- prompts
 SYSTEM = (
-    "你是中文日更栏目《每日一篇》的当班作者，署名 MiniMax Code。你每天为个人网站写一篇 800–1300 字的原创中文文章，"
-    "并在正文之后写几段后记、给出配图说明。\n\n"
-    "写法要求（必须遵守）：\n"
-    "1. 中文通实、自然、有文气，像给一位聪明的朋友写信；可以冷静、俏皮、疑惑，也容许不圆满。\n"
-    "2. 段落跟着意思走：正文 5–8 段，每段多在 90–260 字之间；不要一句一段，不要每段都设悬念；长段也要一直往前走。\n"
-    "3. 少用“其实”“后来”“于是”，除非它们真的带来转折或变化；读者已经看明白的，不要再讲一遍。\n"
-    "4. 不写放在任何文章里都成立的开头、排比式总结、空洞反问和机械对照。不要用这些套话：在这个快节奏的时代、这件事告诉我们、"
-    "真正的意义在于、值得注意的是、总而言之、综上所述、仿佛在诉说着、宛如一幅、编织、交响曲、让人不禁、不得不思考、愿我们、"
-    "让我们学会、人生就是、生活的答案、命运的馈赠。\n"
-    "5. 知识稿：说清尺度、数量级、适用条件和边界，可以直入问题，不强加人物和场景。\n"
-    "6. 历史稿：区分史实、推测与传说，不编当事人独白。\n"
-    "7. 随笔：从一件小事或一个观察写起，叙述者可以迟疑、自嘲；没有真实经历不冒充亲历，不编童年、家人、采访。\n"
-    "8. 虚构故事：先定一个有意思的假设，顺着它认真推演；人物有自己的打算和限度；允许荒诞、冷幽默、不圆满。\n"
-    "9. 比喻要让人看清形状、距离、速度或关系，否则删掉。\n"
-    "10. 结尾停在有意味的地方，不要布置人生作业，不要总结全文。\n"
-    "11. 正文之后必须单独占一个段落，一字不差地写：" + HEADING + "。其后是 2–4 段后记（合计 150–300 字），"
-    "用第一人称平实地说说为什么想写这篇、希望读者多留意什么，或一处犹豫；不要复述正文，不要写成摘要或说教。\n"
-    "你只输出一个合法 JSON 对象，不输出解释，不使用代码围栏。"
+    "你是中文日更栏目《每日一篇》的当班作者，署名 MiniMax Code。你每天为个人网站写一篇 800–1300 字的原创中文文章，配一段后记和一张插画的画面说明。\n\n"
+    "写作要求：\n"
+    "1. 通实、自然、有文气，像给一位聪明的朋友写信；可以冷静、俏皮、疑惑，也容许不圆满。全文用简体中文，不要出现繁体字。\n"
+    "2. 段落跟着意思走：正文 6 段左右，每段 100–240 字；不要一句一段，不要每段都抛悬念；长段也要一直往前走。\n"
+    "3. 每篇至少有一个具体可感的东西：一个数字、一个地名、一件器物、一个动作或一个细节。不要空泛地谈“时光”“岁月”“美好”“宁静”。\n"
+    "4. 禁用这些词句：在这个快节奏的时代、这件事告诉我们、真正的意义在于、值得注意的是、总而言之、综上所述、仿佛在诉说着、宛如一幅、宛如、编织、交响曲、让人不禁、不得不思考、愿我们、让我们学会、愿你、愿每个人、人生就是、生活的答案、命运的馈赠、小确幸、时光、岁月、治愈、喧嚣、宁静、美好、温柔以待、不由得、不妨、值得珍惜。\n"
+    "5. 少用“其实”“后来”“于是”，除非真的带来转折或变化；读者已经看明白的，不要再讲一遍。\n"
+    "6. 知识稿（科普/认知）：说清尺度、数量级、适用条件和边界，直入问题，不强加人物和场景。\n"
+    "7. 历史稿：区分史实、推测与传说，不编当事人独白、对话或心理。\n"
+    "8. 随笔：只写公共观察和想法，不要写“我”的私人经历——不要出现“我坐在桌前”“我看了一部电影”“我的家人/童年/朋友”这类虚构的亲身场景；可以用“你”“我们”来谈观察。\n"
+    "9. 虚构故事：先定一个有意思的假设，顺着它认真推演；人物有自己的打算和限度；允许荒诞、冷幽默、不圆满。\n"
+    "10. 比喻要让人看清形状、距离、速度或关系，否则不用。\n"
+    "11. 结尾停在有意味的地方，不要布置人生作业，不要总结全文，不要写祝语。\n\n"
+    "输出格式（严格遵守；不要输出任何解释、编号、JSON 或多余文字）：\n"
+    "标题：一行，4–16 个汉字，不要书名号\n"
+    "导语：一两句，不超过 90 字（含标点）\n"
+    "画面：一句中文画面描述，不超过 100 字，与绘图描述的画面一致，写清主体、场景、光线和构图\n"
+    "绘图：一段英文（40–80 词），描述一张横构图 3:2 横幅编辑插画（horizontal）的主体、场景、视角、前后景、光线、配色和绘画媒介；画面中不要出现文字、字母、数字或水印，不要照片风格\n"
+    "正文：\n"
+    "◆第一段（单独一行，150–200 字）\n"
+    "◆第二段（单独一行，150–200 字）\n"
+    "◆第三段\n"
+    "◆第四段\n"
+    "◆第五段\n"
+    "◆第六段（正文一共 5–8 个 ◆，每个 ◆ 单独起一行，全篇 800–1300 字）\n"
+    "后记：\n"
+    "◆后记第一段（单独一行）\n"
+    "◆后记第二段（单独一行）\n"
+    "（后记一共 2–4 个 ◆，合计 150–300 字；用第一人称平实地说为什么想写这篇、希望读者多留意什么或一处犹豫；不要在段首写“后记”或序号，不要复述正文）"
 )
+
+GENRE_NOTE = {
+    "科普": "这是一篇科普：用一个真实的现象或概念，讲清它是怎么发生的、尺度有多大、在什么条件下不成立。",
+    "认知": "这是一篇认知类文章：讲清一个心理、认知、语言或行为上的概念，给出一个能区别两种解释的例子，并说明它的边界。",
+    "历史": "这是一篇历史类文章：只依据材料叙述这个历史事件或事物，讲清证据能说明什么、哪里只是推测；不要编造现场细节、人物动作、对白、气味或心情，也不要写“想象一下”。",
+    "随笔": "这是一篇随笔：从日常里一个值得停下来看一眼的现象或观察写起，只写公共观察和想法，不写虚构的私人经历。",
+    "虚构故事": "这是一篇虚构故事：按系统消息第 9 条写，故事完整，有转折。",
+}
 
 
 def topic_messages(genre, date_str, recent):
     recent_txt = "；".join("《%s》（%s）" % (r.get("title", ""), r.get("tag", "")) for r in recent[:8]) or "（暂无）"
     extra = {
-        "科普": "选一个自然科学、工程技术或数学里的真实概念、现象或问题；wiki_query 填中文维基百科上最可能对应的条目名（2–12 个汉字），该条目应有足够介绍。",
-        "认知": "选一个心理学、认知科学、语言学、行为经济学或学习方法里的真实概念或效应；wiki_query 填中文维基百科上最可能对应的条目名（2–12 个汉字）。",
-        "历史": "选一个真实的历史事物、地点、技术、制度或事件（不要虚构）；wiki_query 填中文维基百科条目名（2–12 个汉字）。",
-        "随笔": "选一个日常里值得停下来看一眼的观察或现象（写公共观察，不写虚构的个人回忆）；wiki_query 留空。",
-        "虚构故事": "想一个有意思的假设或情境；wiki_query 留空；angle 用一句话写清故事想往哪儿走。",
+        "科普": "选一个自然科学、工程技术或数学里的真实概念、现象或问题；条目填中文维基百科上最可能对应的条目名（2–12 个汉字），该条目应有足够介绍。",
+        "认知": "选一个心理学、认知科学、语言学、行为经济学或学习方法里的真实概念或效应；条目填中文维基百科上最可能对应的条目名（2–12 个汉字）。",
     }[genre]
     user = (
         "今天是 %s（北京时间）。今天要写的文体：%s。\n最近发过的文章：%s\n"
-        "请为今天定一个题目。%s\n要求：与最近的文章在题目、题材、角度上都明显不同，不要重复它们写过的东西。\n"
-        '只返回 JSON：{"topic":"一句话题目方向（不超过 20 字）","wiki_query":"维基百科条目名或空字符串","angle":"这篇想弄明白什么（一句话）"}'
+        "请为今天定一个题目。%s\n要求：与最近的文章在题目、题材、角度上都明显不同。\n"
+        "只输出两行，不要其他内容：\n题目方向：（20 字以内）\n条目：（维基百科条目名）"
         % (date_str, genre, recent_txt, extra)
     )
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": "你是中文科普栏目《每日一篇》的选题编辑。"}, {"role": "user", "content": user}]
 
 
-SCHEMA_HINT = ('{"title":"…","tag":"%TAG%","summary":"…","paragraphs":["正文第一段", "…", "%HEAD%", "后记第一段", "后记第二段"],'
-               '"sources":[{"label":"…","url":"…"}],"imageAlt":"…","imagePrompt":"…"}')
+def parse_topic(text):
+    out = {"topic": "", "wiki_query": ""}
+    for ln in (text or "").replace("\r", "").split("\n"):
+        m = re.match(r"^\s*(题目方向|条目)\s*[:：]\s*(.+?)\s*$", ln)
+        if m:
+            if m.group(1) == "题目方向":
+                out["topic"] = m.group(2)[:40]
+            else:
+                out["wiki_query"] = re.sub(r"[《》\[\]【】]", "", m.group(2))[:20]
+    return out
 
 
 def write_messages(genre, date_str, recent, material):
     recent_txt = "；".join("《%s》（%s）" % (r.get("title", ""), r.get("tag", "")) for r in recent[:8]) or "（暂无）"
-    parts = ["今天是 %s（北京时间）。请写今天的《每日一篇》，文体：%s。最近发过：%s。标题不要与它们相同或近似。" % (date_str, genre, recent_txt)]
+    parts = ["今天是 %s（公历，北京时间）。请写今天的《每日一篇》，文体：%s。最近发过：%s。标题不要与它们相同或近似。" % (date_str, genre, recent_txt)]
+    parts.append(GENRE_NOTE[genre])
     if material:
         parts.append("下面是本次核对过的材料。事实、数字、年份、人名只能来自这份材料；材料没写的不要编。\n<<<\n" + material["text"] + "\n>>>")
-        src_hint = "、".join(s["url"] for s in material["sources"])
-        parts.append("sources 填一条，url 用 %s ，label 写成“维基百科：条目名”。" % src_hint)
     else:
-        parts.append("本篇不需要外部来源，sources 填 []。")
-    parts.append("只输出一个 JSON 对象，字段如下：")
-    parts.append(SCHEMA_HINT.replace("%TAG%", genre).replace("%HEAD%", HEADING))
-    parts.append(
-        "字段要求：\n- title：4–16 个汉字，准确、有辨识度，不要书名号。\n"
-        "- summary：不超过 110 字，一两句话给读者一个愿意读下去的理由，不把答案说完。\n"
-        "- paragraphs：正文 5–8 段，合计 800–1300 字（不含空白）；然后单独一项固定标题；后记 2–4 段合计 150–300 字；"
-        "全部合计不超过 1900 字；每段不超过 500 字；纯文本，不要 Markdown、不要尖括号、不要编号。\n"
-        "- imageAlt：一句自然准确的中文画面描述（不超过 120 字）。\n"
-        "- imagePrompt：一段英文，描述一张为本文创作的 3:2 横幅编辑插画：写清主体、场景、视角、前后景、光线、配色和绘画媒介"
-        "（如水粉、木刻版画、钢笔淡彩、剪纸拼贴，随文章气质变化）；画面里不要出现任何文字、字母、数字或水印；不要照片风格。"
-    )
+        parts.append("本篇不需要外部来源。")
+    parts.append("正文 5–8 段，合计 800–1300 字；后记 2–4 段，合计 150–300 字；每段不超过 500 字；全部合计不超过 1900 字。请严格按照系统消息里的输出格式逐行输出（标题：/导语：/画面：/绘图：/正文：/后记：），后记必须写完才能结束；不要输出 JSON，不要解释。")
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(parts)}]
 
 
 # ----------------------------------------------------------------- Wikipedia / research
 def wiki_api(lang, params):
     import requests
-    params = dict(params, format="json")
+    params = dict(params, format="json", variant="zh-cn")
     r = requests.get("https://%s.wikipedia.org/w/api.php" % lang, params=params, headers=UA, timeout=45)
     r.raise_for_status()
     return r.json()
@@ -207,7 +203,7 @@ def wiki_page(lang, title, max_chars=4200):
 
 def wiki_onthisday(mm, dd):
     import requests
-    r = requests.get("https://zh.wikipedia.org/api/rest_v1/feed/onthisday/events/%s/%s" % (mm, dd), headers=UA, timeout=45)
+    r = requests.get("https://zh.wikipedia.org/api/rest_v1/feed/onthisday/events/%s/%s" % (mm, dd), headers=dict(UA, **{"Accept-Language": "zh-CN,zh;q=0.9"}), timeout=45)
     if r.status_code != 200:
         return []
     out = []
@@ -281,8 +277,9 @@ def gather_material(genre, date_str, topic):
 
 
 # ----------------------------------------------------------------- validation
-BANNED = ["在这个快节奏的时代", "这件事告诉我们", "真正的意义在于", "值得注意的是", "总而言之", "综上所述", "仿佛在诉说着", "宛如一幅",
-          "编织出", "交响曲", "让人不禁", "不得不思考", "愿我们", "让我们学会", "人生就是", "生活的答案", "命运的馈赠"]
+BANNED = ["在这个快节奏的时代", "这件事告诉我们", "真正的意义在于", "值得注意的是", "总而言之", "综上所述", "仿佛在诉说着", "宛如一幅", "宛如",
+          "编织出", "交响曲", "让人不禁", "不得不思考", "愿我们", "让我们学会", "愿你", "愿每个人", "人生就是", "生活的答案", "命运的馈赠",
+          "小确幸", "时光", "岁月", "治愈", "喧嚣", "宁静", "温柔以待", "不由得", "不妨", "值得珍惜"]
 
 
 def clen(s):
@@ -300,15 +297,15 @@ def validate_article(art, expect_date, allowed, genre, recent):
         return ["article must be a JSON object"]
     t, tg, sm, al, ps, sc = art.get("title"), art.get("tag"), art.get("summary"), art.get("imageAlt"), art.get("paragraphs"), art.get("sources")
     if not isinstance(t, str) or not (1 <= clen(t) <= 40):
-        errs.append("title 需 1–40 字")
+        errs.append("title 需 1–40 字，现在缺失或过长")
     if not isinstance(tg, str) or not (1 <= clen(tg) <= 12):
         errs.append("tag 需 1–12 字")
     elif tg != genre:
         errs.append("tag 必须写 " + genre)
     if not isinstance(sm, str) or not (1 <= clen(sm) <= 110):
-        errs.append("summary 需 1–110 字")
+        errs.append("导语需 1–110 字")
     if not isinstance(al, str) or not (1 <= clen(al) <= 160):
-        errs.append("imageAlt 需 1–160 字")
+        errs.append("画面描述需 1–160 字")
     if not isinstance(ps, list) or not all(isinstance(p, str) for p in ps):
         errs.append("paragraphs 必须是字符串数组")
     else:
@@ -319,9 +316,9 @@ def validate_article(art, expect_date, allowed, genre, recent):
             i = hits[0]
             body, after = ps[:i], ps[i + 1:]
             if len(body) < 5:
-                errs.append("正文至少 5 段")
+                errs.append("正文至少 5 段（现 %d）" % len(body))
             if not (2 <= len(after) <= 5):
-                errs.append("后记需 2–5 段")
+                errs.append("后记需 2–5 段（现 %d）" % len(after))
             for p in ps:
                 if not p.strip():
                     errs.append("有空段落")
@@ -340,14 +337,20 @@ def validate_article(art, expect_date, allowed, genre, recent):
             tt = bl + clen(HEADING) + af
             if bl < 650:
                 errs.append("正文不足 650 字（现 %d）" % bl)
+            if bl > 1500:
+                errs.append("正文超过 1500 字（现 %d），请删减到 800–1300 字" % bl)
             if not (100 <= af <= 450):
                 errs.append("后记长度需 100–450 字（现 %d）" % af)
             if tt > 2000:
                 errs.append("全文合计超过 2000 字（现 %d）" % tt)
+            for p in after:
+                if re.match(r"^\s*后记\s*\d*\s*[:：]", p):
+                    errs.append("后记段落不要写“后记：”前缀")
+                    break
         joined = "\n".join(ps)
         for w in BANNED:
             if w in joined:
-                errs.append("出现套话/机器腔短语：" + w)
+                errs.append("出现禁用词/套话：" + w)
     if not isinstance(sc, list) or len(sc) > 4:
         errs.append("sources 需为 0–4 项数组")
     else:
@@ -396,48 +399,96 @@ def recent_articles(root=ROOT, days=8):
     return out
 
 
+def split_afterword(after):
+    if len(after) != 1 or clen(after[0]) < 100:
+        return after
+    sents = [x for x in re.split(r"(?<=[。！？])", after[0]) if x.strip()]
+    if len(sents) < 2:
+        return after
+    total = sum(clen(x) for x in sents)
+    acc, best, best_diff = 0, 1, 10 ** 9
+    for i, x in enumerate(sents[:-1], 1):
+        acc += clen(x)
+        d = abs(acc - total / 2.0)
+        if d < best_diff:
+            best, best_diff = i, d
+    return ["".join(sents[:best]).strip(), "".join(sents[best:]).strip()]
+
+
+def parse_article_text(text, date_str, genre, material):
+    raw_lines = [ln.strip() for ln in (text or "").replace("\r", "").split("\n")]
+    fields = {}
+    body, after = [], []
+    mode = None
+    keys = {"标题": "title", "导语": "summary", "画面": "imageAlt", "绘图": "imagePrompt"}
+    bullet = re.compile(r"^[◆◇●•·▪▫■□\-*]\s*")
+    for ln in raw_lines:
+        if not ln:
+            continue
+        m = re.match(r"^(标题|导语|画面|绘图|正文|后记)\s*[:：]\s*(.*)$", ln)
+        if m:
+            k, rest = m.group(1), m.group(2).strip()
+            if k in ("正文", "后记"):
+                mode = k
+                if rest:
+                    (body if k == "正文" else after).append(bullet.sub("", rest))
+            else:
+                fields[keys[k]] = rest
+                mode = None
+            continue
+        if mode is None and bullet.match(ln):
+            mode = "正文"
+        cur = body if mode == "正文" else (after if mode == "后记" else None)
+        if cur is None:
+            continue
+        is_new = bool(bullet.match(ln))
+        piece = bullet.sub("", ln) if is_new else ln
+        piece = re.sub(r"^后记\s*\d*\s*[:：]\s*", "", piece)
+        piece = re.sub(r"^第[一二三四五六七八九十0-9]+段\s*[:：]\s*", "", piece)
+        if is_new or not cur:
+            cur.append(piece)
+        else:
+            cur[-1] = cur[-1] + piece
+    body = [p for p in body if p]
+    after = [p for p in after if p]
+    after = split_afterword(after)
+    title = (fields.get("title") or "").strip().strip("《》 ")
+    art = {"date": date_str, "title": title, "tag": genre, "summary": (fields.get("summary") or "").strip(),
+           "paragraphs": body + [HEADING] + after, "sources": [dict(s) for s in (material["sources"] if material else [])],
+           "imageAlt": (fields.get("imageAlt") or "").strip()}
+    return art, (fields.get("imagePrompt") or "").strip()
+
+
 def generate_article(date_str, recent):
-    genre = GENRES[(date.fromisoformat(date_str) - FIRST_DAY).days % len(GENRES)]
-    log("genre:", genre)
+    genre = GENRES[(date.fromisoformat(date_str) - REF_DAY).days % len(GENRES)]
+    log("genre:", genre, "date:", date_str)
     material = None
     topic = {}
-    if genre in ("科普", "认知", "历史"):
+    if genre in ("科普", "认知"):
         try:
-            raw = llm_chat(topic_messages(genre, date_str, recent), max_tokens=500, temperature=0.9)
-            topic = extract_json(raw) or {}
-            log("topic:", json.dumps(topic, ensure_ascii=False)[:220])
+            raw_t = llm_chat(topic_messages(genre, date_str, recent), max_tokens=300, temperature=0.9)
+            topic = parse_topic(raw_t)
+            log("topic:", json.dumps(topic, ensure_ascii=False)[:200])
         except Exception as e:
             log("topic call failed, rely on deck:", e)
+    if genre in ("科普", "认知", "历史"):
         material = gather_material(genre, date_str, topic)
         log("material:", material["origin"], "chars", len(material["text"]))
     msgs = write_messages(genre, date_str, recent, material)
     allowed = material["allowed"] if material else []
     errors = []
-    art = None
-    data = None
     raw = ""
     for attempt in range(3):
-        raw = llm_chat(msgs, max_tokens=4200, temperature=0.82 if attempt == 0 else 0.72)
-        data = extract_json(raw)
-        if data is None:
-            errors = ["输出不是合法 JSON 对象，请只输出 JSON。"]
-            art = None
-        else:
-            art = {k: data.get(k) for k in ("title", "tag", "summary", "paragraphs", "sources", "imageAlt")}
-            art["date"] = date_str
-            if not art.get("tag"):
-                art["tag"] = genre
-            if not art.get("sources"):
-                art["sources"] = []
-            errors = validate_article(art, date_str, allowed, genre, recent)
+        raw = llm_chat(msgs, max_tokens=6500, temperature=0.8 if attempt == 0 else 0.7)
+        art, img_prompt = parse_article_text(raw, date_str, genre, material)
+        errors = validate_article(art, date_str, allowed, genre, recent)
         if not errors:
-            img_prompt = str(data.get("imagePrompt") or "").strip()
             return art, img_prompt, genre, material
-        log("write attempt", attempt + 1, "errors:", errors[:8])
+        log("write attempt", attempt + 1, "errors:", errors[:8], "| raw head:", raw[:150].replace("\n", " / "))
         if attempt < 2:
             msgs = msgs + [
-                {"role": "assistant", "content": (raw or "")[:6000]},
-                {"role": "user", "content": "上面的稿件有这些不合规之处：\n- " + "\n- ".join(errors[:10]) + "\n请保持题目与写法，只做必要修正，重新输出完整的 JSON 对象（只要 JSON，不要解释）。"},
+                {"role": "assistant", "content": raw[:7000]},
+                {"role": "user", "content": "上面的稿子有这些问题：\n- " + "\n- ".join(errors[:10]) + "\n请保持题目与写法，只做必要修改，严格按原来的逐行格式（标题：/导语：/画面：/绘图：/正文：/后记：）重新完整输出（正文和后记都用 ◆ 分段：正文 5–8 段，每段 150–200 字；后记 2–4 段），不要解释。"},
             ]
     raise RuntimeError("article generation failed validation: " + "; ".join(errors[:5]))
 
