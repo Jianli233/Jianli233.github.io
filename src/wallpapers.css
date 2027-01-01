@@ -37,3 +37,5 @@ html:has(.scene-viewer[open]){overflow:hidden}
   [data-illustration],.reader-scenery,.reader-mobile,.studio-scenery{display:none}
   .letter-scene+main,.article-scene+.seo-article{margin-top:32px}
 }
+
+.image-retry{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:1100;min-height:44px;padding:0 16px;border-radius:26px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);font-size:14px;cursor:pointer;white-space:nowrap}

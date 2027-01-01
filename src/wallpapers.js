@@ -1,4 +1,5 @@
-import { assetVersion } from './asset-version.js?v=476ff0ebc7f3';
+import './image-load.js?v=4a6630a153b0';
+import { assetVersion } from './asset-version.js?v=f00745efc596';
 
 // Only select a scene when its page (or the full-size viewer) actually needs it.
 const scenes = [
@@ -17,8 +18,8 @@ const narrow = matchMedia('(max-width: 800px)');
 export function scenePicture(key) {
   const home = key === 'home';
   return `<picture class="wp-portrait" aria-hidden="true">
-    <source media="(max-width: 800px)" width="${home ? 941 : 880}" height="${home ? 1672 : 800}" srcset="${home ? file('mobile-home') : file(key,true)}">
-    <img width="1672" height="941" fetchpriority="high" alt="" src="${file(key)}">
+    <source media="(max-width: 800px)" width="${home ? 660 : 880}" height="${home ? 1172 : 800}" srcset="${home ? file('mobile-home').replace('/wallpaper/', '/previews/') : file(key,true)}" data-fallback="${home ? file('mobile-home') : file(key)}">
+    <img width="${home ? 1500 : 1672}" height="${home ? 844 : 941}" fetchpriority="high" alt="" src="${home ? file(key).replace('/wallpaper/', '/previews/') : file(key)}" data-fallback="${home ? file(key) : file(key,true)}">
   </picture>`;
 }
 export function sceneButton(key) {
@@ -51,6 +52,7 @@ function openViewer(scene) {
     img.src = link.href = file(id);
     link.download = '笺离-' + name + '.webp';
   };
+  img.onload = () => { img.nextElementSibling.hidden = true; };
   img.onerror = () => { img.nextElementSibling.hidden = false; };
   close.onclick = () => dialog.close();
   prev.onclick = () => change(-1);

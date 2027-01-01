@@ -1,22 +1,29 @@
-import { scenePicture, sceneButton } from './wallpapers.js?v=1782dd3ee6ef';
+import { scenePicture, sceneButton } from './wallpapers.js?v=4a6630a153b0';
 import {first,latest,readCache,art} from './daily-feed.js?v=art2'
 function refreshLetter(){
   if(!document.querySelector('[data-letter-title]'))return
-  const paint=a=>{
+  const paint=(a, withPicture=true)=>{
     const cover=document.querySelector('.letter-card img')
-    if(cover && art(a) && cover.src!==art(a)) cover.src=art(a)
+    if (withPicture && cover && art(a) && cover.dataset.edition !== a.date) {
+      cover.dataset.edition = a.date
+      cover.dataset.fallback = art(a)
+      cover.src = previewUrl(art(a))
+    }
     document.querySelectorAll('[data-letter-title]').forEach(el=>el.textContent=a.title)
     document.querySelectorAll('[data-letter-summary]').forEach(el=>el.textContent=a.summary)
     document.querySelectorAll('[data-letter-date]').forEach(el=>{el.dateTime=a.date;el.textContent=a.date.replaceAll('-','.')})
     document.querySelectorAll('[data-letter-author]').forEach(el=>el.textContent=a.author||'笺离')
   }
-  paint(readCache() || first)
-  latest().then(paint).catch(()=>{})
+  const cached = readCache() || first
+  paint(cached, false)
+  const showCached = () => paint(readCache() || cached)
+  const timeout = setTimeout(showCached, 1500)
+  latest().then(a=>paint(a)).catch(showCached).finally(()=>clearTimeout(timeout))
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){closeMobileMenu();refreshLetter()}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLetter()})
-import { assetVersion } from './asset-version.js?v=476ff0ebc7f3';
-import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js?v=1782dd3ee6ef';
+import { assetVersion } from './asset-version.js?v=f00745efc596';
+import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js?v=4a6630a153b0';
 
 const app = document.querySelector('#app');
 let site = { eyebrow: 'JIANLI / PERSONAL SPACE', bio: '', avatar: '', nickname: '笺离 Jianli', social: [], tags: [], contacts: {} };
@@ -26,6 +33,7 @@ let photos = [];
 let photoGroups = [];
 let projects = [];
 let anime = [];
+let animeEssays = {}, animeNotes = {};
 let musicPlaylists = [];
 let featuredMusic = [];
 let articleFilters = ['全部'];
@@ -42,7 +50,7 @@ const routeData = {
   articles: ['articles'],
   photos: ['photos'],
   projects: ['projects'],
-  anime: ['anime', 'articles'],
+  anime: ['anime', 'articles', 'anime-notes'],
   picks: ['music'],
 };
 
@@ -73,7 +81,7 @@ function updateRouteCanvas() {
 function rebuildDataIndexes() {
   articleFilters = ['全部', ...new Set(articles.map((item) => item.category))];
   photoFilters = ['全部', ...new Set(photoGroups.map((group) => group.tag))];
-  animeFilters = ['全部', ...new Set(anime.map((item) => item.group))];
+  animeFilters = ['全部', '独立短评', '专文', '年度片单', ...new Set(anime.map((item) => item.group))];
   photoById = new Map(photos.map((item) => [item.id, item]));
   musicById = new Map(featuredMusic.map((track) => [track.id, track]));
   playlistById = new Map(musicPlaylists.map((playlist) => [playlist.id, playlist]));
@@ -85,11 +93,12 @@ async function loadDataForView(view) {
   const names = routeData[view] || routeData.home;
   const pending = names.filter((name) => !loadedData.has(name));
   await Promise.all(pending.map(async (name) => {
-    const module = await import(`./data/${name}.js`);
+    const module = await import(`./data/${name}.js?v=4a6630a153b0`);
     if (name === 'site') ({ site, quotes } = module);
     if (name === 'articles') ({ articles } = module);
     if (name === 'photos') ({ photos, photoGroups } = module);
     if (name === 'projects') ({ projects } = module);
+    if (name === 'anime-notes') ({ animeEssays, animeNotes } = module);
     if (name === 'anime') ({ anime } = module);
     if (name === 'music') ({ musicPlaylists, featuredMusic } = module);
     loadedData.add(name);
@@ -97,6 +106,13 @@ async function loadDataForView(view) {
   rebuildDataIndexes();
 }
 
+// Build fills this list from files actually shipped. New daily editions keep
+// their original URL until a matching small edition exists.
+const previews = new Set(["1631165940-01.webp","1645075169-01.webp","1672505042-10.webp","1677845298-01.webp","1727719229-01.webp","1736931316-01.webp","1763839954-01.webp","2026-12-31.webp","2027-01-01.webp","evangelion.webp","home.webp","mobile-home.webp","mushoku.webp","project1-real.webp","project2-real.webp","project4-tool.webp"]);
+function previewUrl(path) {
+  const name = path.split('/').pop().replace(/\.\w+$/, '.webp');
+  return previews.has(name) ? assetUrl('/images/previews/' + name) : assetUrl(path);
+}
 const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const musicEmbedUrl = (track) => `https://i.y.qq.com/n2/m/outchain/player/index.html?songid=${track.id}&songtype=${track.songtype || 0}`;
 const assetUrl = (url) => typeof url === 'string' && url.startsWith('/') ? `${url}${url.includes('?') ? '&' : '?'}v=${assetVersion}` : url;
@@ -138,7 +154,7 @@ const highlightText = (value) => {
   return value.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
 };
 const articleCard = (item, compact = false) => `<article class="${compact ? 'article-card' : 'content-card'}">
-  <div class="card-media"><img src="${assetUrl(item.cover)}" alt="" width="${item.coverWidth || 800}" height="${item.coverHeight || 500}" loading="lazy" decoding="async"${item.coverPosition ? ` style="object-position:${item.coverPosition}"` : ''} /></div>
+  <div class="card-media"><img src="${previewUrl(item.cover)}" data-fallback="${assetUrl(item.cover)}" alt="" width="${item.coverWidth || 800}" height="${item.coverHeight || 500}" loading="lazy" decoding="async"${item.coverPosition ? ` style="object-position:${item.coverPosition}"` : ''} /></div>
   <div class="card-copy"><div class="card-meta"><span>${item.category}</span><i></i><span>${item.date}</span></div>
   <h3>${highlightText(item.title)}</h3><p>${highlightText(item.excerpt)}</p>
   <div class="card-bottom"><span>${icon('clock', 12)} ${item.readTime}</span><span>${item.wordCount} 字</span><button class="open-link open-article" data-id="${item.id}" aria-haspopup="dialog">阅读全文 ${icon('arrow', 13)}</button></div></div>
@@ -169,7 +185,7 @@ const hues = ['var(--pink)', 'var(--violet)', 'var(--ice)', '#ff95c4', '#afa1ff'
 function wallpaper() {
   return `<div class="wallpaper" id="wallpaper" aria-hidden="true">
     <div class="wp-grid"></div><div class="wp-glow"></div>
-    <div class="wp-vinyl"><img id="wpVinylImg" alt="" width="500" height="500" decoding="async"></div>
+    <div class="wp-vinyl"><img loading="lazy" id="wpVinylImg" alt="" width="500" height="500" decoding="async"></div>
     <div class="wp-sweep"></div></div>`;
 }
 function heroAtlas() {
@@ -300,7 +316,7 @@ function features() {
     { label: 'FROM THE NOTEBOOK', title: '《末日三问》的毁灭美学', text: '十二集只写一个人，也够了。', image: articles[1].cover, color: 'var(--ice)', view: 'articles' },
     { label: '2022 / TOP 1', title: annualPick.title, text: '从日志里翻出来的年度第一，也是我的推荐番剧。', image: '/images/anime/banners/bocchi.webp', color: 'var(--violet)', view: 'anime' }
   ];
-  return `<div class="feature-grid">${featureItems.map((item) => `<button class="feature" style="--feature-image:url('${assetUrl(item.image)}');--feature-color:${item.color}" data-feature-view="${item.view}"><span class="feature-tag">${item.label}</span><span class="feature-arrow">${icon('arrow', 14)}</span><div class="feature-body"><h3>${item.title}</h3><p>${item.text}</p></div></button>`).join('')}</div>`;
+  return `<div class="feature-grid">${featureItems.map((item) => `<button class="feature" style="--feature-color:${item.color}" data-feature-view="${item.view}"><img class="feature-picture" alt="" src="${previewUrl(item.image)}" data-fallback="${assetUrl(item.image)}" loading="lazy" decoding="async" fetchpriority="low"><span class="feature-tag">${item.label}</span><span class="feature-arrow">${icon('arrow', 14)}</span><div class="feature-body"><h3>${item.title}</h3><p>${item.text}</p></div></button>`).join('')}</div>`;
 }
 
 function musicLounge() {
@@ -324,7 +340,7 @@ function musicLounge() {
 }
 
 function homeView() {
-  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　<span data-letter-author>笺离</span> 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img src="/daily/2027-01-01.png" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
+  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　<span data-letter-author>笺离</span> 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img fetchpriority="low" decoding="async" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
 }
 
 function articlesView() {
@@ -370,18 +386,73 @@ function projectsView() {
   const cards = projects.map((item, index) => {
     const shot = Array.isArray(item.screenshots) ? item.screenshots[0] : null;
     return `<article class="project-card project-card-${index + 1}" data-tilt>
-      <div class="project-cover"><img src="${assetUrl(item.cover)}" alt="${item.title}真实界面封面" width="${shot?.width || 960}" height="${shot?.height || 600}" loading="lazy" decoding="async" /><span class="project-cover-index" aria-hidden="true">${item.index}</span><span class="project-cover-note">${item.type}</span></div>
+      <div class="project-cover"><img src="${previewUrl(item.cover)}" data-fallback="${assetUrl(item.cover)}" alt="${item.title}真实界面封面" width="${shot?.width || 960}" height="${shot?.height || 600}" loading="lazy" decoding="async" /><span class="project-cover-index" aria-hidden="true">${item.index}</span><span class="project-cover-note">${item.type}</span></div>
       <div class="project-copy"><div class="project-index">${item.index} · PROJECT ARCHIVE</div><span class="project-type">${item.type}</span><h2>${item.title}</h2><p>${item.short}</p><div class="project-footer"><span>${item.role}</span><div class="stack">${item.stack.map((tag) => `<span>${tag}</span>`).join('')}</div><span class="project-open" aria-hidden="true">${icon('arrow', 15)}</span></div></div>
       <button class="project-card-hit" type="button" data-project-id="${item.id}" aria-haspopup="dialog" aria-label="查看《${item.title}》项目详情"></button>
     </article>`;
   }).join('');
-  return `<div class="page-view" id="projectsView"><div class="page-inner project-page">${pageHeader('03 / PROJECTS', '把想法做成可以使用的东西，<br><em>再把过程留下来。</em>', '这里不是项目列表，而是一组正在生长的作品档案。打开任意项目，可以查看它的真实背景、使用方式，以及给 Agent 的安装提示。')}${stage3dSection({ projects, assetUrl })}<div class="project-intro-rail"><span>PROJECT STUDIO / JIANLI</span><span>${projects.length} 个真实项目 · ${techCount} 项技术标签</span></div><ol class="project-timeline" aria-label="作品档案时间线">${timeline}</ol><div class="project-showcase">${cards}</div></div></div>`;
+  return `<div class="page-view" id="projectsView"><div class="page-inner project-page">${pageHeader('03 / PROJECTS', '把想法做成可以使用的东西，<br><em>再把过程留下来。</em>', '这里不是项目列表，而是一组正在生长的作品档案。打开任意项目，可以查看它的真实背景、使用方式，以及给 Agent 的安装提示。')}${stage3dSection({ projects, assetUrl, previewUrl })}<div class="project-intro-rail"><span>PROJECT STUDIO / JIANLI</span><span>${projects.length} 个真实项目 · ${techCount} 项技术标签</span></div><ol class="project-timeline" aria-label="作品档案时间线">${timeline}</ol><div class="project-showcase">${cards}</div></div></div>`;
 }
 
 function animeView() {
-  const list = anime.filter((item) => state.animeFilter === '全部' || item.group === state.animeFilter);
-  return `<div class="page-view" id="animeView"><div class="page-inner">${pageHeader('04 / ANIME', '我的推荐番剧，<br><em>都藏在日志里。</em>', '这里的每一部，都在我 2020 年以后写的日志里出现过。认真写过的放在前面；顺带提到的、只在引文里路过的，也都如实收着。')}${wall3dSection({ list, assetUrl })}<div class="toolbar"><div class="filter-row" role="group" aria-label="按记录方式筛选番剧">${filterButtons(animeFilters, state.animeFilter, 'anime')}</div><span class="result-count" id="animeResultCount" aria-live="polite" aria-atomic="true">${list.length} / ${anime.length} 部 · from the logs</span></div><div class="anime-grid" id="animeGrid">${list.map((item) => `<article class="anime-card"><div class="anime-cover"><img src="${assetUrl(item.cover)}" alt="" width="${item.coverWidth || 460}" height="${item.coverHeight || 647}" loading="lazy" decoding="async" title="${item.originalTitle}" /><span class="anime-badge ${item.tone}">${item.groupShort}</span></div><div class="anime-body"><div class="anime-meta"><span>${item.year}</span><i></i><span>${item.format}</span></div><h3 title="${item.originalTitle}">${item.title}</h3><p>${item.note}</p><div class="anime-foot"><span class="anime-genre">收录于日志</span><button class="anime-source" type="button" data-anime-source="${item.sourceId}" aria-label="阅读提到《${item.title}》的日志" aria-haspopup="dialog">读日志 ${icon('arrow', 12)}</button></div></div></article>`).join('')}</div></div></div>`;
+  const catalog = anime.map(item => {
+    const essay = animeEssays[item.id];
+    const review = animeNotes[item.id];
+    const action = review ? '读短评' : essay.section ? '读选段' : '读原文';
+    const kind = review ? '独立短评' : essay.section ? '年度片单' : '专文';
+    const note = review ? review.body[0] : item.note;
+    return { ...item, action, kind, note };
+  });
+  const list = catalog.filter(item => state.animeFilter === '全部' || item.group === state.animeFilter || item.kind === state.animeFilter);
+  const cards = list.map(item => `<article class="anime-card">
+    <div class="anime-cover"><img src="${assetUrl(item.cover)}" alt="" width="${item.coverWidth}" height="${item.coverHeight}" loading="lazy" decoding="async" />
+      <span class="anime-badge ${item.tone}">${item.kind}</span></div>
+    <div class="anime-body"><div class="anime-meta"><span>${item.year}</span><i></i><span>${item.format}</span></div>
+      <h3 title="${item.originalTitle}">${item.title}</h3><p>${item.note}</p>
+      <div class="anime-foot"><span class="anime-genre">${item.kind === '年度片单' ? '2022 片单' : item.kind === '专文' ? '个人日志' : '番剧手记'}</span>
+        <button class="anime-source" type="button" data-anime-id="${item.id}" aria-label="《${item.title}》${item.action}" aria-haspopup="dialog">${item.action} ${icon('arrow', 12)}</button>
+      </div>
+    </div></article>`).join('');
+  return `<div class="page-view" id="animeView"><div class="page-inner">
+    ${pageHeader('04 / ANIME', '三十部动画，<br><em>慢慢聊。</em>', '有几部写过长文，有几部挤在同一张年度片单里。剩下的，挑个我喜欢的场面，跟你聊上几句。')}
+    ${wall3dSection({ list, assetUrl })}
+    <div class="toolbar"><div class="filter-row" role="group" aria-label="筛选番剧">${filterButtons(animeFilters, state.animeFilter, 'anime')}</div>
+    <span class="result-count" id="animeResultCount" aria-live="polite" aria-atomic="true">${list.length} / ${anime.length} 部</span></div>
+    <div class="anime-grid" id="animeGrid">${cards}</div></div></div>`;
 }
+
+function openAnime(id, trigger) {
+  const item = anime.find(entry => entry.id === id);
+  if (!item) return;
+  const essay = animeEssays[id];
+  if (essay) return openArticle(essay.article, essay.section);
+  const review = animeNotes[id];
+  if (!review) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'anime-review';
+  dialog.setAttribute('aria-labelledby','review-work review-title');
+  dialog.innerHTML = `<div class="review-bar"><span>番剧手记　/　${String(anime.indexOf(item)+1).padStart(2,'0')}</span>
+    <button class="icon-btn" type="button" aria-label="关闭短评" autofocus>×</button></div>
+    <div class="review-scroll" tabindex="0" role="region" aria-label="短评正文">
+      <div class="review-cover"><img src="${assetUrl(item.cover)}" width="${item.coverWidth}" height="${item.coverHeight}" alt="">
+        <div><span>${item.year}　·　${item.format}</span><h2 id="review-work">${item.title}</h2></div>
+      </div>
+      <h3 id="review-title">${review.title}</h3>
+      ${review.body.map(text=>`<p>${text}</p>`).join('')}
+      <button class="review-back" type="button">← 返回片单</button>
+    </div>`;
+  dialog.onclick = event => {
+    if (event.target === dialog || event.target.closest('button')) dialog.close();
+  };
+  dialog.onkeydown = e => e.stopPropagation();
+  dialog.onclose = () => {
+    dialog.remove();
+    if (trigger.isConnected) trigger.focus({preventScroll:true});
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 function picksView() {
   const cards = musicPlaylists.map((playlist, index) => {
     const songs = playlist.songs.map((song, songIndex) => `<li class="music-track"><span class="music-track-no">${String(songIndex + 1).padStart(2, '0')}</span><span class="music-track-main"><b>${song.title}</b><small>${song.artists.join(' / ')}</small></span><span class="music-track-album">${song.album}</span><span class="music-track-duration">${clockText(song.duration)}</span></li>`).join('');
@@ -539,7 +610,7 @@ const articleGridContent = () => {
   const hint = query ? `没有和「${query}」匹配的文章。` : '这个分类下暂时没有文章。';
   return `<div class="empty-state" role="status"><b>没有找到匹配的文章</b>${hint}换个关键词，或者清空筛选条件再试一次。<br><button type="button" data-reset-articles>显示全部文章</button></div>`;
 };
-function openArticle(id) {
+function openArticle(id, sectionHeading) {
   const item = articles.find((article) => article.id === id); if (!item) return;
   const sections = item.sections || [];
   const toc = sections.filter((section) => section.heading).map((section) => `<a href="#article-section-${sections.indexOf(section)}">${section.heading}</a>`).join('');
@@ -552,7 +623,6 @@ function openArticle(id) {
     const target = document.querySelector(link.getAttribute('href'));
     target?.scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'start' });
   }));
-  bindImageStates();
   rememberTrigger();
   const drawer = document.querySelector('#articleDrawer');
   // Fill the quiet area beside the reader. Keep its actual cover and body intact.
@@ -563,10 +633,19 @@ function openArticle(id) {
   if (!panel.querySelector('.reader-mobile')) {
     panel.querySelector('#articleDrawerContent').insertAdjacentHTML('beforebegin', `<div class="reader-mobile" aria-hidden="true">${scenePicture('articles')}</div>`);
   }
-  panel.scrollTop = 0;
   panel.style.setProperty('--read', '0');
   drawer.classList.add('open'); document.body.style.overflow = 'hidden';
+  panel.scrollTo({top:0,behavior:'instant'});
   focusModal('articleDrawer');
+  if (sectionHeading) {
+    const index = sections.findIndex(section => section.heading === sectionHeading);
+    const target = panel.querySelector('#article-section-' + index);
+    if (target) {
+      panel.scrollTo({top:target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 72,behavior:'instant'});
+      target.querySelector('h3')?.setAttribute('tabindex', '-1');
+      target.querySelector('h3')?.focus({preventScroll:true});
+    }
+  }
   setupReaderTracking(panel);
 }
 function setupReaderTracking(panel) {
@@ -595,8 +674,16 @@ function showPhoto() {
   const image = document.querySelector('#lightboxImage');
   const status = document.querySelector('#lightboxStatus');
   image.classList.add('is-loading');
-  image.onload = () => { image.classList.remove('is-loading'); if (status) status.textContent = ''; };
-  image.onerror = () => { image.classList.remove('is-loading'); if (status) status.textContent = '这张大图暂时加载失败，可以再点一次「查看大图」重试。'; };
+  image.dataset.fallback = assetUrl(item.image);
+  image.width = item.width;
+  image.height = item.height;
+  image.style.backgroundImage = `url("${assetUrl(item.image)}")`;
+  image.onload = () => {
+    image.classList.remove('is-loading');
+    image.style.removeProperty('background-image');
+    if (status) status.textContent = image.currentSrc.includes('-thumb.') ? '已显示预览图，点击「查看大图」载入高清版。' : '';
+  };
+  image.onerror = () => { if (status) status.textContent = '高清图暂时无法显示，可点击「查看大图」重试。'; };
   image.src = assetUrl(item.full); image.alt = item.alt;
   if (status) status.textContent = '正在加载高清图…';
   const frame = group.items[state.photoIndex].replace('light-', '');
@@ -654,8 +741,12 @@ function initProjectGallery(item) {
     const shot = screenshots[index];
     main.hidden = false; if (errorBox) errorBox.hidden = true;
     main.classList.add('is-loading');
-    main.onload = () => main.classList.remove('is-loading');
-    main.onerror = () => { main.classList.remove('is-loading'); main.hidden = true; if (errorBox) errorBox.hidden = false; };
+    main.onload = () => {
+      main.classList.remove('is-loading');
+      main.hidden = false;
+      if (errorBox) errorBox.hidden = true;
+    };
+    main.onerror = () => { main.classList.remove('is-loading'); if (errorBox) errorBox.hidden = false; };
     main.src = assetUrl(shot.src); main.alt = shot.alt || `${item.title}界面截图`;
     if (caption) caption.textContent = shot.caption || shot.alt || '';
     if (count) count.textContent = `第 ${index + 1} / ${screenshots.length} 张`;
@@ -672,7 +763,7 @@ function openProject(id) {
   const prompt = projectAgentPrompt(item);
   const shot = item.screenshots?.[0];
   const statusText = item.download?.href ? '已发布 · 可下载' : (item.download?.status || '整理中');
-  document.querySelector('#projectModalContent').innerHTML = `<div class="project-modal-hero"><div class="project-cover"><img src="${assetUrl(item.cover)}" alt="${item.title}真实界面封面" width="${shot?.width || 960}" height="${shot?.height || 600}" decoding="async" /><span class="project-modal-stamp">${item.index} / ${item.type}</span></div></div><div class="project-copy project-detail-copy"><div class="project-index">${item.index} · PROJECT ARCHIVE</div><span class="project-type">${item.type}</span><h2 id="projectModalTitle">${item.title}</h2><p class="project-detail-lead">${item.description}</p><div class="project-detail-grid"><div><span>我的职责</span><b>${item.role}</b></div><div><span>技术方向</span><b>${item.stack.join(' · ')}</b></div><div><span>当前状态</span><b>${statusText}</b></div><div><span>项目编号</span><b>${item.index} / ${String(projects.length).padStart(2, '0')}</b></div></div><p class="media-note">${item.mediaNote}</p>${projectGalleryMarkup(item)}${projectDownloadMarkup(item)}<div class="project-actions">${links}<button type="button" class="project-copy-prompt" data-copy-prompt="${item.id}">${icon('layers', 13)} <span class="copy-label">复制 Agent 提示词</span></button><span class="copy-feedback" role="status" aria-live="polite"></span></div><div class="agent-prompt-box"><div class="agent-prompt-head"><span>AGENT HANDOFF / 可复制指令</span><span>适用于任意 Agent</span></div><pre id="agentPromptText">${prompt}</pre><button type="button" class="prompt-copy-icon" data-copy-prompt="${item.id}" aria-label="复制${item.title}的 Agent 提示词">${icon('spark', 14)}</button></div></div>`;
+  document.querySelector('#projectModalContent').innerHTML = `<div class="project-modal-hero"><div class="project-cover"><img src="${previewUrl(item.cover)}" data-fallback="${assetUrl(item.cover)}" alt="${item.title}真实界面封面" width="${shot?.width || 960}" height="${shot?.height || 600}" decoding="async" /><span class="project-modal-stamp">${item.index} / ${item.type}</span></div></div><div class="project-copy project-detail-copy"><div class="project-index">${item.index} · PROJECT ARCHIVE</div><span class="project-type">${item.type}</span><h2 id="projectModalTitle">${item.title}</h2><p class="project-detail-lead">${item.description}</p><div class="project-detail-grid"><div><span>我的职责</span><b>${item.role}</b></div><div><span>技术方向</span><b>${item.stack.join(' · ')}</b></div><div><span>当前状态</span><b>${statusText}</b></div><div><span>项目编号</span><b>${item.index} / ${String(projects.length).padStart(2, '0')}</b></div></div><p class="media-note">${item.mediaNote}</p>${projectGalleryMarkup(item)}${projectDownloadMarkup(item)}<div class="project-actions">${links}<button type="button" class="project-copy-prompt" data-copy-prompt="${item.id}">${icon('layers', 13)} <span class="copy-label">复制 Agent 提示词</span></button><span class="copy-feedback" role="status" aria-live="polite"></span></div><div class="agent-prompt-box"><div class="agent-prompt-head"><span>AGENT HANDOFF / 可复制指令</span><span>适用于任意 Agent</span></div><pre id="agentPromptText">${prompt}</pre><button type="button" class="prompt-copy-icon" data-copy-prompt="${item.id}" aria-label="复制${item.title}的 Agent 提示词">${icon('spark', 14)}</button></div></div>`;
   initProjectGallery(item);
   document.querySelectorAll('#projectModal [data-copy-prompt]').forEach((button) => button.addEventListener('click', () => copyProjectPrompt(button.dataset.copyPrompt, button)));
   const downloadLink = document.querySelector('#projectModal [data-download-link]');
@@ -826,7 +917,6 @@ function bindCurrentViewEvents() {
   }));
   document.querySelectorAll('[data-feature-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.featureView)));
   bindDynamicEvents();
-  bindImageStates();
   bindProjectTilt();
   space3dCleanup = initSpace3D();
 }
@@ -834,11 +924,10 @@ function bindDynamicEvents() {
   document.querySelectorAll('[data-reset-articles]').forEach((button) => button.addEventListener('click', () => { state.articleQuery = ''; state.articleFilter = '全部'; renderCurrentView({ silent: true }).then(() => document.querySelector('[data-filter-type="article"][data-filter="全部"]')?.focus({ preventScroll: true })); }));
   document.querySelectorAll('[data-reset-photos]').forEach((button) => button.addEventListener('click', () => { state.photoFilter = '全部'; renderCurrentView({ silent: true }).then(() => document.querySelector('[data-filter-type="photo"][data-filter="全部"]')?.focus({ preventScroll: true })); }));
   document.querySelectorAll('.open-article').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.id)));
-  document.querySelectorAll('[data-anime-source]').forEach((button) => button.addEventListener('click', () => openArticle(button.dataset.animeSource)));
+  document.querySelectorAll('[data-anime-id]').forEach(button => button.addEventListener('click', () => openAnime(button.dataset.animeId, button)));
   document.querySelectorAll('[data-group-id]').forEach((button) => button.addEventListener('click', () => openPhotoGroup(button.dataset.groupId)));
   document.querySelectorAll('[data-project-id]').forEach((button) => button.addEventListener('click', () => openProject(button.dataset.projectId)));
   document.querySelectorAll('[data-music-id]').forEach((button) => button.addEventListener('click', () => selectMusic(button.dataset.musicId)));
-  bindImageStates();
 }
 let tiltCleanup = null;
 function bindProjectTilt() {
@@ -875,17 +964,7 @@ function bindProjectTilt() {
   cards.forEach((card) => { card.addEventListener('pointermove', onMove, { passive: true }); card.addEventListener('pointerleave', onLeave, { passive: true }); card.addEventListener('pointercancel', onLeave, { passive: true }); });
   tiltCleanup = () => cards.forEach((card) => { card.removeEventListener('pointermove', onMove); card.removeEventListener('pointerleave', onLeave); card.removeEventListener('pointercancel', onLeave); });
 }
-function bindImageStates() {
-  document.querySelectorAll('img').forEach((image) => {
-    if (image.dataset.stateBound) return;
-    image.dataset.stateBound = 'true';
-    const markLoaded = () => { image.classList.add('is-loaded'); image.closest('.card-media,.memory-collage,.anime-cover,.project-cover,.music-art,.music-playlist-cover,.drawer-cover')?.classList.add('has-loaded'); };
-    const markError = () => { image.classList.add('is-error'); image.closest('.card-media,.memory-collage,.anime-cover,.project-cover,.music-art,.music-playlist-cover,.drawer-cover')?.classList.add('has-error'); };
-    image.addEventListener('load', markLoaded, { once: true });
-    image.addEventListener('error', markError, { once: true });
-    if (image.complete) image.naturalWidth ? markLoaded() : markError();
-  });
-}
+
 
 document.addEventListener('keydown', (event) => {
   const target = event.target;
@@ -930,6 +1009,7 @@ const initialView = location.hash.startsWith('#/') ? location.hash.slice(2) : 'h
 if (['home','articles','photos','projects','anime','picks'].includes(initialView)) state.view = initialView;
 await render();
 window.addEventListener('hashchange', () => {
+  document.querySelector('dialog.anime-review[open]')?.close();
   if (!location.hash.startsWith('#/')) return;
   const next = location.hash.slice(2);
   if (['home','articles','photos','projects','anime','picks'].includes(next) && next !== state.view) setView(next, false);

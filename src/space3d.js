@@ -54,7 +54,7 @@ export function film3dSection({ photoGroups, photoById, assetUrl }) {
 }
 
 /* ── 2. 作品页：3D 档案盒展示台 ────────────────────────── */
-export function stage3dSection({ projects, assetUrl }) {
+export function stage3dSection({ projects, assetUrl, previewUrl }) {
   if (!projects.length) return '';
   const tabs = projects.map((item, index) => `<button class="stage3d-tab${index === 0 ? ' is-active' : ''}" type="button" role="tab" id="stageTab${index}" aria-selected="${index === 0}" aria-controls="stage3dViewport" data-stage-to="${index}" tabindex="${index === 0 ? 0 : -1}"><i>${esc(item.index)}</i><span>${esc(item.title)}</span></button>`).join('');
   const cases = projects.map((item, index) => {
@@ -62,7 +62,7 @@ export function stage3dSection({ projects, assetUrl }) {
     return `<div class="stage3d-case${index === 0 ? ' is-front' : ''}" data-stage-case="${index}" style="--i:${index}">
       <div class="case-rig">
         <div class="case-face case-front">
-          <img src="${esc(assetUrl(item.cover))}" alt="${esc(item.title)}真实界面封面" width="${shot?.width || 960}" height="${shot?.height || 600}" loading="lazy" decoding="async" />
+          <img src="${esc(previewUrl(item.cover))}" data-fallback="${esc(assetUrl(item.cover))}" alt="${esc(item.title)}真实界面封面" width="${shot?.width || 960}" height="${shot?.height || 600}" loading="lazy" decoding="async" />
           <span class="case-front-no">${esc(item.index)}</span>
           <span class="case-front-type">${esc(item.type)}</span>
           <span class="case-front-name">${esc(item.title)}</span>
@@ -110,7 +110,7 @@ export function wall3dSection({ list, assetUrl }) {
   const items = list.slice(0, 12);
   const n = items.length;
   if (!n) return '';
-  const covers = items.map((item, index) => `<button class="wall3d-item" type="button" data-wall-index="${index}" data-anime-source="${esc(item.sourceId)}" data-title="${esc(item.title)}" style="--k:${index}" aria-label="《${esc(item.title)}》：${index === 0 ? '阅读提到它的日志' : '转到正面'}">
+  const covers = items.map((item, index) => `<button class="wall3d-item" type="button" data-wall-index="${index}" data-anime-id="${esc(item.id)}" data-action="${item.action}" aria-haspopup="dialog" data-title="${esc(item.title)}" style="--k:${index}" aria-label="《${esc(item.title)}》：${index === 0 || flatMode() ? item.action : '转到正面'}">
       <span class="wall3d-cover"><img src="${esc(assetUrl(item.cover))}" alt="" width="${item.coverWidth || 460}" height="${item.coverHeight || 647}" loading="lazy" decoding="async" /></span>
       <span class="wall3d-no">${pad2(index + 1)}</span>
     </button>`).join('');
@@ -118,7 +118,7 @@ export function wall3dSection({ list, assetUrl }) {
       <div class="wall3d-cap-meta"><span>${pad2(index + 1)} / ${pad2(n)}</span><i></i><span>${esc(item.year)}</span><i></i><span>${esc(item.format)}</span><i></i><span>${esc(item.groupShort || item.group)}</span></div>
       <h3>${esc(item.title)}</h3>
       <p>${esc(item.note)}</p>
-      <button class="wall3d-read" type="button" data-anime-source="${esc(item.sourceId)}">读日志 <span aria-hidden="true">↗</span></button>
+      <button class="wall3d-read" type="button" data-anime-id="${esc(item.id)}" data-action="${item.action}" aria-haspopup="dialog">${item.action} <span aria-hidden="true">↗</span></button>
     </div>`).join('');
   const radius = Math.max(250, Math.round((n * 212) / (2 * Math.PI)));
   const scope = n < list.length ? `前 ${n} 部上墙 · 当前筛选共 ${list.length} 部` : `${n} 部上墙 · 当前筛选共 ${list.length} 部`;
@@ -134,7 +134,7 @@ export function wall3dSection({ list, assetUrl }) {
         <button class="wall3d-btn" type="button" id="wall3dNext" aria-label="下一部">${svgArrow('right')}</button>
       </div>
     </div>
-    <div class="wall3d-viewport" id="wall3dViewport" role="group" aria-label="立体番剧封面墙：拖动、点击两侧封面或按左右方向键旋转，点击正面封面阅读对应日志">
+    <div class="wall3d-viewport" id="wall3dViewport" role="group" aria-label="立体番剧封面墙：拖动、点击两侧封面或按左右方向键旋转，点击正面封面阅读原文或短评">
       <div class="wall3d-ring" id="wall3dRing" style="--n:${n};--step:${(360 / n).toFixed(3)};--r:${radius}px">${covers}</div>
       <span class="wall3d-floor" aria-hidden="true"></span>
     </div>
@@ -142,7 +142,7 @@ export function wall3dSection({ list, assetUrl }) {
       <div class="wall3d-caps" id="wall3dCaps" aria-live="polite">${caps}</div>
       <div class="wall3d-side">
         <span class="wall3d-meta-count">${scope}</span>
-        <p class="space3d-hint"><span class="hint-3d">拖动封面墙、按 ← → 或点两侧封面旋转；点正面封面读对应日志。悬停、聚焦或拖动时暂停自动旋转。</span><span class="hint-flat">左右滑动翻看封面，点封面阅读提到它的日志。</span></p>
+        <p class="space3d-hint"><span class="hint-3d">拖动封面墙、按 ← → 或点两侧封面旋转；点正面封面读原文或短评。悬停、聚焦或拖动时暂停自动旋转。</span><span class="hint-flat">左右滑动翻看封面，点封面读原文或短评。</span></p>
       </div>
     </div>
   </section>`;
@@ -377,7 +377,7 @@ function initWall(root) {
       const on = index === active;
       item.classList.toggle('is-front', on);
       if (on) item.setAttribute('aria-current', 'true'); else item.removeAttribute('aria-current');
-      item.setAttribute('aria-label', `《${item.dataset.title}》：${on ? '阅读提到它的日志' : '转到正面'}`);
+      item.setAttribute('aria-label', `《${item.dataset.title}》：${on ? item.dataset.action : '转到正面'}`);
     });
     caps.forEach((cap, index) => {
       const on = index === active;
