@@ -43,12 +43,14 @@ _last_llm = [0.0]
 
 
 def _llm_provider():
-    base = os.environ.get("DAILY_LLM_BASE_URL", "").strip()
-    key = os.environ.get("DAILY_LLM_API_KEY", "").strip()
+    # GitHub Actions 会把未配置的 secret 注入成空字符串，这里必须把“存在但为空”当作未设置
+    base = (os.environ.get("DAILY_LLM_BASE_URL") or "").strip()
+    key = (os.environ.get("DAILY_LLM_API_KEY") or "").strip()
+    model = (os.environ.get("DAILY_LLM_MODEL") or "").strip()
     if base and key:
-        return base.rstrip("/") + "/chat/completions", os.environ.get("DAILY_LLM_MODEL", "gpt-4o-mini").strip(), {
+        return base.rstrip("/") + "/chat/completions", model or "gpt-4o-mini", {
             "Authorization": "Bearer " + key, "Content-Type": "application/json"}, 2.0
-    return "https://text.pollinations.ai/openai", os.environ.get("DAILY_LLM_MODEL", "openai-fast").strip(), {
+    return "https://text.pollinations.ai/openai", model or "openai-fast", {
         "Content-Type": "application/json"}, 48.0
 
 
