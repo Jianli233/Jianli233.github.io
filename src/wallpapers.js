@@ -1,5 +1,6 @@
-import './image-load.js?v=4a6630a153b0';
-import { assetVersion } from './asset-version.js?v=f00745efc596';
+import './image-load.js?v=0e1ce442ccc1';
+import {scenePicture, sceneButton} from './opening.js?v=0e1ce442ccc1';
+import { assetVersion } from './asset-version.js?v=9781e78413f9';
 
 // Only select a scene when its page (or the full-size viewer) actually needs it.
 const scenes = [
@@ -14,18 +15,6 @@ const scenes = [
 ];
 const file = (key, compact = false) => '/images/wallpaper/' + key + (compact ? '-small' : '') + '.webp?v=' + assetVersion;
 const narrow = matchMedia('(max-width: 800px)');
-
-export function scenePicture(key) {
-  const home = key === 'home';
-  return `<picture class="wp-portrait" aria-hidden="true">
-    <source media="(max-width: 800px)" width="${home ? 660 : 880}" height="${home ? 1172 : 800}" srcset="${home ? file('mobile-home').replace('/wallpaper/', '/previews/') : file(key,true)}" data-fallback="${home ? file('mobile-home') : file(key)}">
-    <img width="${home ? 1500 : 1672}" height="${home ? 844 : 941}" fetchpriority="high" alt="" src="${home ? file(key).replace('/wallpaper/', '/previews/') : file(key)}" data-fallback="${home ? file(key) : file(key,true)}">
-  </picture>`;
-}
-export function sceneButton(key) {
-  return `<button type="button" class="scene-open" data-scene="${key}" aria-haspopup="dialog">
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 17 4-4 4 4 4-5 5 5"/></svg>查看壁纸</button>`;
-}
 
 let viewer;
 function openViewer(scene) {

@@ -8,10 +8,11 @@ const removedImages = new MutationObserver(() => {
 });
 
 function selected(img) {
-  const source = img.parentElement?.tagName === 'PICTURE' &&
-    [...img.parentElement.querySelectorAll('source')].find(s => !s.media || matchMedia(s.media).matches);
-  // Site pictures have one URL per media condition, no density descriptors.
-  return source || img;
+  if (img.parentElement?.tagName !== 'PICTURE') return img;
+  // Match the browser's selected URL, including its format support and viewport.
+  const sources = [...img.parentElement.querySelectorAll('source')].filter(s => !s.media || matchMedia(s.media).matches);
+  if (img.currentSrc) return sources.find(s => new URL(s.srcset,document.baseURI).href === img.currentSrc) || img;
+  return sources[0] || img;
 }
 const address = node => node.tagName === 'SOURCE' ? node.srcset : node.getAttribute('src');
 function fallback(img, node) {

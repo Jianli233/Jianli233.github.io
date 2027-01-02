@@ -1,5 +1,5 @@
 {
-  "version": "f00745efc596",
+  "version": "9781e78413f9",
   "cachePolicy": "query-versioned",
   "files": [
     {
@@ -1088,19 +1088,49 @@
       "sha256": "17a71ecd4f6c3a03e7f84bb019c8940fe8d6e420ba90d5548e6c2fad700d8d01"
     },
     {
+      "path": "previews/2027-01-02.webp",
+      "bytes": 12120,
+      "sha256": "a50338df25f6a058e556276855cbefa78ca3f1e21314feed8283b964bad6fa73"
+    },
+    {
+      "path": "previews/avatar.webp",
+      "bytes": 7208,
+      "sha256": "1958eeae1e58014841c080f7ee9c80663e2e3beaf3d1fe26d7d325d1567f85dd"
+    },
+    {
       "path": "previews/evangelion.webp",
       "bytes": 10646,
       "sha256": "f5bf1796d67ab04ee8478b7985167520ebf00d0fc43cf5b1fafd68fbeb48b374"
     },
     {
+      "path": "previews/home-tiny.webp",
+      "bytes": 4228,
+      "sha256": "5b9a513b10cffa90bb3e77db8dfa48fc2711df8549009604c871d97e60f1252d"
+    },
+    {
+      "path": "previews/home.avif",
+      "bytes": 147707,
+      "sha256": "ec9f2cfd1eddb3736711d9874d4ad998892a90ba7a283b865ef3b90c058e7dda"
+    },
+    {
       "path": "previews/home.webp",
-      "bytes": 151306,
-      "sha256": "b60ff349466705267a8ec31d484a6e833243efec367c44dea30a29fd57becfa5"
+      "bytes": 281968,
+      "sha256": "392ada9b858f1ad32fba6746a31f6a9e6a153fb82bbc42d7d80b7ff203ae7fe3"
+    },
+    {
+      "path": "previews/mobile-home-tiny.webp",
+      "bytes": 5520,
+      "sha256": "4ee469ec3dbaf04148065e13477d800e97a5a96e751eabcda5ec9546a0e3aec4"
+    },
+    {
+      "path": "previews/mobile-home.avif",
+      "bytes": 120269,
+      "sha256": "f198a0739be21061706441bc3e1c5f0c29ad1c961d4acbc79cebf9f774b65778"
     },
     {
       "path": "previews/mobile-home.webp",
-      "bytes": 124242,
-      "sha256": "3df9ecb73a866d93c363a9868aaacb2aa60616fe10a937fc45ee2a69db10de92"
+      "bytes": 214510,
+      "sha256": "a9fe7dd269c1e1a1e128db36a1b168704bd19ebb66a768ad3d7064b1f3c75b64"
     },
     {
       "path": "previews/mushoku.webp",
@@ -1173,74 +1203,134 @@
       "sha256": "b5d16f799738dc67324f89a1cb942a866f93b5738b0064ea38a8498399f09f7d"
     },
     {
+      "path": "wallpaper/anime-small.avif",
+      "bytes": 51832,
+      "sha256": "780e9e38fb57627151030248d9f21f944639e1202c3fd6d57dfc393bac193245"
+    },
+    {
       "path": "wallpaper/anime-small.webp",
-      "bytes": 81074,
-      "sha256": "f0adfa192ea1a7f403301a8698fa39c97d44d94d31212644ef334d6816b7dea4"
+      "bytes": 133530,
+      "sha256": "3052abe371083c18eb3e78cda1c390debab0117d964124b6c27307b6829757ac"
+    },
+    {
+      "path": "wallpaper/anime.avif",
+      "bytes": 63781,
+      "sha256": "e9cd96931a82d0b93453fcce4e6c9d8352c7f79118e3c49ab6f56771dde54375"
     },
     {
       "path": "wallpaper/anime.webp",
-      "bytes": 138860,
-      "sha256": "f9ad33b4efcf5d7a35a8dc0e3988357c7ceb6ae62f269fc2d7cfcba965ac7096"
+      "bytes": 451690,
+      "sha256": "be61bc846b3ea088160343ec6153f3c35d6f0091cc3e33ff18a66d19e9542789"
+    },
+    {
+      "path": "wallpaper/articles-small.avif",
+      "bytes": 77362,
+      "sha256": "2362ca8b7e5e38cfdaec785b215068f827d4833da3701e6625759e5369217fc5"
     },
     {
       "path": "wallpaper/articles-small.webp",
-      "bytes": 106188,
-      "sha256": "482eca218cd90f2562ab459071e237aca17fdaf30c8a0aece2e5b27fa1de8903"
+      "bytes": 185466,
+      "sha256": "aac3e7d2b1dce1f241c439714ae19762920cfe55c1dfb39f634f296f2a428d01"
+    },
+    {
+      "path": "wallpaper/articles.avif",
+      "bytes": 135594,
+      "sha256": "fdbad803f62097bd3bb3e82be7f2d40bd6b4a53a44fe548d0cd701573bcb0664"
     },
     {
       "path": "wallpaper/articles.webp",
-      "bytes": 229522,
-      "sha256": "d608395077cbaacd023c7a2cdc15fa77dcce03a9d34f48158930136e78563371"
+      "bytes": 647220,
+      "sha256": "5d833845fdaaca5591566d921190ddaa5969bb5dae8d0d46caf56c185c622bcd"
+    },
+    {
+      "path": "wallpaper/daily-small.avif",
+      "bytes": 83082,
+      "sha256": "f3c5f07004c49b0e3ec9547284b5fb6098317a6ee5ef457149f7c7071648eb19"
     },
     {
       "path": "wallpaper/daily-small.webp",
-      "bytes": 112534,
-      "sha256": "9e45f4620163507cb07972adbf89197567e97b569cd9e41a24ae14d23885dc90"
+      "bytes": 190554,
+      "sha256": "429a94dc8ff90b7326117b326c0dc3b7dbbccb3e9193124f40c8803ceb9789ec"
+    },
+    {
+      "path": "wallpaper/daily.avif",
+      "bytes": 159275,
+      "sha256": "84ccc8147207efe00be1925ff2dc9d12435892e2d5edf68afd5028afedc18da0"
     },
     {
       "path": "wallpaper/daily.webp",
-      "bytes": 246172,
-      "sha256": "04ed016ecca3330238616dc1219c03776dec995dcca405973e5294f81bf2c94e"
+      "bytes": 707688,
+      "sha256": "a041f67d07d13c59b071c6f61ec4b24c843e52c1590133c56370261d082ab12b"
     },
     {
       "path": "wallpaper/home.webp",
-      "bytes": 259700,
-      "sha256": "7f661c0cfa048862ceaf4fea65239ad03d2d78951506047489aca4214e1210a5"
+      "bytes": 537446,
+      "sha256": "e09ad815215b015555479124a1e57ec3b2612f5e26b85bb8ecf4c120b606820f"
     },
     {
       "path": "wallpaper/mobile-home.webp",
-      "bytes": 287086,
-      "sha256": "609583d3bf1abb71fa56ce232007b0208808e1ee4d19a8d860fe6dfc39aff4cc"
+      "bytes": 630780,
+      "sha256": "63ae8262a05c77b4fc9667da6bcab3d2ac7e9417653bd17afff57422e5799f12"
+    },
+    {
+      "path": "wallpaper/photos-small.avif",
+      "bytes": 66090,
+      "sha256": "2fb58e45666c5dc179ed26f26268b67261925d895d780bdfd4c8663316dc1c1c"
     },
     {
       "path": "wallpaper/photos-small.webp",
-      "bytes": 102672,
-      "sha256": "b001cc0b99cc7687a3fabceb2c06edb7365359906f8d9a43303642e78dad2865"
+      "bytes": 162704,
+      "sha256": "e3dd677c8ad73a39ec20802b7e215b944cca69b8117e10c7bff4804cb7c6db0b"
+    },
+    {
+      "path": "wallpaper/photos.avif",
+      "bytes": 112059,
+      "sha256": "2ecd2cbd7cbf21aad5afdfc9a5e2119332c6e45f318717cab1145ed35a37a497"
     },
     {
       "path": "wallpaper/photos.webp",
-      "bytes": 225202,
-      "sha256": "2246d00f2a0590651d1559a099bee66cb1dd2088ad1e9da4edbedbec2426cc6b"
+      "bytes": 563272,
+      "sha256": "44146aeb57a7b73c8bb900d66ef2f40c43a89f674c13882ee909f630aa381233"
+    },
+    {
+      "path": "wallpaper/picks-small.avif",
+      "bytes": 66749,
+      "sha256": "b03c926b2df10678673fa1e9305566bddb3a366e61885fff4aa44033461838b7"
     },
     {
       "path": "wallpaper/picks-small.webp",
-      "bytes": 95484,
-      "sha256": "ea12b481dac6b9056d1ad4577cba0f9a503fcc1031d140c458abb55255c95ae7"
+      "bytes": 165998,
+      "sha256": "95ff58fa3097b40604cc2f9976d18b6657b02e4b7346acf5b9b566dc4618b45d"
+    },
+    {
+      "path": "wallpaper/picks.avif",
+      "bytes": 100248,
+      "sha256": "4beab7fa62400460e66cf8246d1468117e888227c521bc6926bddcbb5f452d8a"
     },
     {
       "path": "wallpaper/picks.webp",
-      "bytes": 185940,
-      "sha256": "1d7780a753fc13985001202953e8c6978261362afac97d2b4b4cd94e7760350d"
+      "bytes": 550672,
+      "sha256": "b19a52c97d71ff392f560faf053e4cd30772599cd2a2ec43329f61b82951a7ab"
+    },
+    {
+      "path": "wallpaper/projects-small.avif",
+      "bytes": 64960,
+      "sha256": "04135f40638ae9be55af2fc5a1702a502c811f69062f13451e07e9a1be62cf69"
     },
     {
       "path": "wallpaper/projects-small.webp",
-      "bytes": 100854,
-      "sha256": "a03af7c59ad2592c3bb3acfbc9ff0878a35995c5cbd84677871fcb56ec0c4c42"
+      "bytes": 166578,
+      "sha256": "600ff4bcd55925408cbb36345817315e87231cef0c03ee6f4d076bc495b6ad36"
+    },
+    {
+      "path": "wallpaper/projects.avif",
+      "bytes": 99322,
+      "sha256": "1ba468e74169b9a698ae3348c0afefd8dd6333b4a6644efc803b7b380d95cc0f"
     },
     {
       "path": "wallpaper/projects.webp",
-      "bytes": 201676,
-      "sha256": "c8b7865ee061db7a02f6368c27d488c66a8f1685e6fa0d00009fc8f188acbe98"
+      "bytes": 551636,
+      "sha256": "574f30dd82e169aec1d931fb559ca24306e2a389d80b2e448f18b28f68eee4bb"
     }
   ]
 }

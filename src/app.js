@@ -1,4 +1,5 @@
-import { scenePicture, sceneButton } from './wallpapers.js?v=4a6630a153b0';
+import './wallpapers.js?v=0e1ce442ccc1';
+import { scenePicture, sceneButton, header, hero, icon } from './opening.js?v=0e1ce442ccc1';
 import {first,latest,readCache,art} from './daily-feed.js?v=art2'
 function refreshLetter(){
   if(!document.querySelector('[data-letter-title]'))return
@@ -22,8 +23,10 @@ function refreshLetter(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){closeMobileMenu();refreshLetter()}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLetter()})
-import { assetVersion } from './asset-version.js?v=f00745efc596';
-import { film3dSection, stage3dSection, wall3dSection, initSpace3D } from './space3d.js?v=4a6630a153b0';
+import { assetVersion } from './asset-version.js?v=9781e78413f9';
+let film3dSection, stage3dSection, wall3dSection, initSpace3D;
+// Keep gallery records, song lists, and article bodies off the first request.
+const landing = {"site":{"title":"笺离的个人空间","eyebrow":"JIANLI / PERSONAL SPACE","nickname":"笺离 Jianli","bio":"ACGN文化爱好者，二次元摄影，喜欢平常做一个死宅，但也有探索世界的决心！","slogan":"想做好，就能做好；一直做，就会擅长。","avatar":"/images/avatar.webp","social":[{"label":"GitHub","href":"https://github.com/Jianli233","icon":"github"},{"label":"抖音","href":"https://v.douyin.com/8ZlmarNrS5E/","icon":"play"},{"label":"Email","href":"mailto:1099619666@qq.com","icon":"mail"}],"contacts":{"douyinName":"笺离（求关注）","douyinId":"Jianl1233","qq":"1099619666","wechat":"ADC38583500"},"tags":["ACGN","摄影","Windows","AI 工具","旅行","观影"]},"quotes":["想做好，就能做好；一直做，就会擅长。","慢一点，把喜欢的事情做成自己的风景。","把灵感收好，下一次就从这里出发。","愿每一次按下快门，都留住一点心动。"],"featuredMusic":[{"id":"666418250","mid":"003EqL230a1t1U","playlistId":"huayu","playlist":"华语","title":"心似烟火","artists":["陈壹千"],"album":"心似烟火","duration":274,"full":true,"cover":"/images/music/tracks/666418250.webp","songtype":0},{"id":"107762070","mid":"001hs89m3C5p3g","playlistId":"huayu","playlist":"华语","title":"小半","artists":["陈粒"],"album":"小梦大半","duration":297,"full":true,"cover":"/images/music/tracks/107762070.webp","songtype":0},{"id":"260678","mid":"003aAPj81VWrbL","playlistId":"eason","playlist":"Eason","title":"富士山下","artists":["陈奕迅"],"album":"What's Going On...?","duration":259,"full":false,"cover":"/images/music/tracks/260678.webp","songtype":0},{"id":"1260809","mid":"002haf0P2Op4V3","playlistId":"eason","playlist":"Eason","title":"七百年后","artists":["陈奕迅"],"album":"H3M","duration":262,"full":false,"cover":"/images/music/tracks/1260809.webp","songtype":0},{"id":"269532907","mid":"003iNPWZ1YV4Ed","playlistId":"jpop","playlist":"J-POP","title":"瞳をとじて (轻闭双眼)","artists":["平井堅 (ひらい けん)"],"album":"Hitomiotojite","duration":340,"full":false,"cover":"/images/music/tracks/269532907.webp","songtype":0},{"id":"425161454","mid":"001nLFz11zuEbC","playlistId":"jpop","playlist":"J-POP","title":"Here, the world!","artists":["sumimi"],"album":"Here, the world!","duration":263,"full":false,"cover":"/images/music/tracks/425161454.webp","songtype":0},{"id":"803091","mid":"000hKExu4NKebu","playlistId":"jpop","playlist":"J-POP","title":"一番の宝物 (最珍贵的宝物) (Yui final ver.)","artists":["LiSA (织部里沙)"],"album":"一番の宝物～Yui final ver.～","duration":368,"full":true,"cover":"/images/music/tracks/803091.webp","songtype":0},{"id":"265555803","mid":"000cCSkI1ctH9o","playlistId":"jpop","playlist":"J-POP","title":"春を告げる (宣告春天)","artists":["yama"],"album":"春を告げる","duration":196,"full":true,"cover":"/images/music/tracks/265555803.webp","songtype":0}],"articles":[{"id":"1763839954","category":"游戏 · 剧情","date":"2025-11-23","title":"“爱一如初见”浅谈崩铁3.0大版本剧情内涵","excerpt":"翁法罗斯是一台反复演算的机器，也是一群人真实活过的地方。通关以后，我总想起那个只能留在过去的女孩。","tags":["崩坏：星穹铁道","翁法罗斯","昔涟","含 3.x 剧透"],"cover":"/images/articles/1763839954-01.webp","editionNote":"据 2025-11-23 的 QQ 日志原文整理改写，保留原有观点与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1763839954","sourceDate":"2025-11-23 03:32","wordCount":1313,"readTime":"约 4 分钟","coverWidth":1920,"coverHeight":1097},{"id":"1736931316","category":"动画 · 评论","date":"2025-01-15","title":"“终将挣脱命运，生如夏花绚烂”《末日三问》的毁灭美学","excerpt":"十二集的篇幅，不必强求完整群像。能把珂朵莉短暂而幸福的一生写完，已经很了不起。","tags":["末日三问","珂朵莉","轻改动画","物哀"],"cover":"/images/articles/1736931316-01.webp","editionNote":"据 2025-01-15 的 QQ 日志原文整理改写，保留原有观点与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1736931316","sourceDate":"2025-01-15 16:55","wordCount":984,"readTime":"约 3 分钟","coverWidth":1920,"coverHeight":1080},{"id":"1727719229","category":"动画 · 评论","date":"2024-10-01","title":"『只有你是天蓝色』，浅谈败犬女主全剧的精彩之处","excerpt":"当恋爱喜剧把镜头转向“败犬”，它没有替她们安排新的恋情，而是让她们重新站起来。","tags":["败犬女主太多了！","A-1 Pictures","轻改动画","恋爱喜剧"],"cover":"/images/articles/1727719229-01.webp","editionNote":"据 2024-10-01 的 QQ 日志原文整理改写，保留原有观点与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1727719229","sourceDate":"2024-10-01 02:00","wordCount":1360,"readTime":"约 4 分钟","coverWidth":1920,"coverHeight":1080},{"id":"1677845298","category":"游戏 · 回忆","date":"2023-03-03","title":"谈崩坏三主线完结：当一个故事结束时，我们总会想起她的开始","excerpt":"从 2017 年的夏日午后，到 2023 年的《毕业旅行》，崩坏三陪了我很久。","tags":["崩坏3","米哈游","毕业旅行","游戏回忆"],"cover":"/images/articles/1677845298-01.webp","editionNote":"据 2023-03-03 的 QQ 日志原文整理改写，保留原有观点与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1677845298","sourceDate":"2023-03-03 20:08","wordCount":958,"readTime":"约 3 分钟","coverWidth":1920,"coverHeight":1080},{"id":"1672505042","category":"年度片单","date":"2023-01-01","title":"走过京都的古道，穿过夜之城的霓虹，听到下北泽摇滚乐章。","excerpt":"2022 年的私人片单：第一名给《孤独摇滚》，后面是辉告三和《边缘行者》。","tags":["2022 年度动画","孤独摇滚","辉夜大小姐想让我告白","赛博朋克：边缘行者"],"cover":"/images/articles/1672505042-10.webp","editionNote":"据 2023-01-01 的 QQ 日志原文整理改写，保留原有观点与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1672505042","sourceDate":"2023-01-01 00:44","wordCount":670,"readTime":"约 2 分钟","coverWidth":1920,"coverHeight":1080},{"id":"1661856001","category":"动画 · 评论","date":"2022-08-30","title":"简评无职转生：正视作品的责任与差评的权利","excerpt":"我喜欢《无职转生》，也不打算假装它毫无争议。但评价一部作品，和审判喜欢它的人，是两码事。","tags":["无职转生","豆瓣评分","动画评论","差评"],"cover":"/images/anime/banners/mushoku.webp","editionNote":"据 2022-08-30 的 QQ 日志原文整理改写，保留原有立场与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1661856001","sourceDate":"2022-08-30 18:40","wordCount":1003,"readTime":"约 3 分钟","coverWidth":1900,"coverHeight":400},{"id":"1645075169","category":"诗 · 翻译","date":"2022-02-17","title":"旅人","excerpt":"译自《无职转生》第一季主题曲《旅人の唄》。个人翻译，整理成诗；原译保留。","tags":["译诗","无职转生","旅人の唄","歌词翻译"],"cover":"/images/articles/1645075169-01.webp","editionNote":"原译保留，仅调整分行与排版。译文来自 2022-02-17 日志及其评论区说明。","coverPosition":"50% 32%","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1645075169","sourceDate":"2022-02-17 13:19","wordCount":250,"readTime":"约 1 分钟","coverWidth":1280,"coverHeight":720},{"id":"1631165940","category":"游戏 · 回忆","date":"2021-09-09","title":"再会，我们的朋友！","excerpt":"联机侠停运那天，我重新想起从 2014 年就陪着我的方块世界。","tags":["我的世界","联机侠","VK","游戏回忆"],"cover":"/images/articles/1631165940-01.webp","editionNote":"据 2021-09-09 的 QQ 日志原文整理改写，保留原有经历与观点。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1631165940","sourceDate":"2021-09-09 13:39","wordCount":932,"readTime":"约 3 分钟","coverWidth":800,"coverHeight":412},{"id":"1628830174","category":"动画 · 回忆","date":"2021-08-13","title":"再见了，所有的Evangelion！","excerpt":"EVA 完结以后，我才发现“再见”不是告别，而是把那些年留给我的东西继续带在身上。","tags":["Evangelion","EVA","庵野秀明","青春"],"cover":"/images/anime/banners/evangelion.webp","editionNote":"据 2021-08-13 的 QQ 日志原文整理改写，保留原有观点与经历。","sourceUrl":"https://user.qzone.qq.com/1099619666/blog/1628830174","sourceDate":"2021-08-13 12:49","wordCount":1038,"readTime":"约 3 分钟","coverWidth":1900,"coverHeight":400}],"photos":[{"id":"light-01","date":"2026-12-26"},{"id":"light-02","date":"2026-12-26"},{"id":"light-03","date":"2026-12-26"},{"id":"light-04","date":"2026-12-26"},{"id":"light-05","date":"2026-12-26"},{"id":"light-06","date":"2026-12-26"},{"id":"light-07","date":"2026-12-26"},{"id":"light-08","date":"2026-12-26"},{"id":"light-09","date":"2026-12-26"},{"id":"light-10","date":"2026-12-26"},{"id":"light-11","date":"2026-12-26"},{"id":"light-12","date":"2026-12-26"},{"id":"light-13","date":"2026-12-26"},{"id":"light-14","date":"2026-12-26"},{"id":"light-15","date":"2026-12-26"},{"id":"light-16","date":"2026-12-26"},{"id":"light-17","date":"2026-12-26"},{"id":"light-18","date":"2026-12-26"},{"id":"light-19","date":"2026-12-26"},{"id":"light-20","date":"2026-12-26"},{"id":"light-21","date":"2026-12-26"},{"id":"light-22","date":"2026-12-26"},{"id":"light-23","date":"2026-12-26"},{"id":"light-24","date":"2026-12-26"},{"id":"light-25","date":"2026-12-26"},{"id":"light-26","date":"2026-12-26"},{"id":"light-27","date":"2026-12-26"},{"id":"light-28","date":"2026-12-26"},{"id":"light-29","date":"2026-12-26"},{"id":"light-30","date":"2026-12-26"},{"id":"light-31","date":"2026-12-26"},{"id":"light-32","date":"2026-12-26"},{"id":"light-33","date":"2026-12-26"},{"id":"light-34","date":"2026-12-26"},{"id":"light-35","date":"2026-12-26"},{"id":"light-36","date":"2026-12-26"},{"id":"light-37","date":"2026-12-26"},{"id":"light-38","date":"2026-12-26"},{"id":"light-39","date":"2026-12-26"},{"id":"light-40","date":"2026-12-26"},{"id":"light-41","date":"2026-12-26"},{"id":"light-42","date":"2026-12-26"},{"id":"light-43","date":"2026-12-26"},{"id":"light-44","date":"2026-12-26"},{"id":"light-45","date":"2026-12-26"},{"id":"light-46","date":"2026-12-26"},{"id":"light-47","date":"2026-12-26"},{"id":"light-48","date":"2026-12-26"},{"id":"light-49","date":"2026-12-26"},{"id":"light-50","date":"2026-12-26"},{"id":"light-51","date":"2026-12-26"},{"id":"light-52","date":"2026-12-26"},{"id":"light-53","date":"2026-12-26"},{"id":"light-54","date":"2026-12-26"},{"id":"light-55","date":"2026-12-26"},{"id":"light-56","date":"2026-12-26"},{"id":"light-57","date":"2026-12-26"},{"id":"light-58","date":"2026-12-26"},{"id":"light-59","date":"2026-12-26"},{"id":"light-60","date":"2026-12-26"},{"id":"light-61","date":"2026-12-26"},{"id":"light-62","date":"2026-12-26"},{"id":"light-63","date":"2026-12-26"}],"photoGroups":[{"title":"抬头看见好天气","items":["light-01"],"tag":"城市"},{"title":"城市入夜以后","items":["light-62"],"tag":"城市"},{"title":"花开的时候","items":["light-45"],"tag":"花与天空"},{"title":"纸片和屏幕里的二次元","items":["light-08"],"tag":"二次元"},{"title":"和鸣人一起吃碗面","items":["light-10"],"tag":"餐桌"},{"title":"在展馆里逛了一下午","items":["light-17"],"tag":"展馆现场"},{"title":"IEM 成都 2025","items":["light-18"],"tag":"展馆现场"},{"title":"水边的一天","items":["light-46"],"tag":"城市"},{"title":"湖边吹风的下午","items":["light-22"],"tag":"自然"},{"title":"水边的小邻居","items":["light-24"],"tag":"自然"},{"title":"面包和甜点，趁热","items":["light-30"],"tag":"餐桌"},{"title":"高达基地走不动路","items":["light-34"],"tag":"二次元"},{"title":"漫展上遇见角色们","items":["light-12"],"tag":"人物"},{"title":"商场里撞见二次元","items":["light-60"],"tag":"二次元"},{"title":"山城的白天与夜晚","items":["light-53"],"tag":"城市"}],"projects":[{"index":"01","title":"造物罗盘","short":"本地优先的 Windows 桌面整理工具，识别 AI 图片、视频、生成文件与可清理内容。","cover":"/images/project1-real.png"},{"index":"02","title":"连接中枢","short":"ChatGPT / Codex 连接诊断工具，把双路检测、日志统计和可取消重启放进一个窗口。","cover":"/images/project2-real.png"},{"index":"04","title":"文稿批改台","short":"把文档批注、模型改稿和链接清洗收进一个本地优先的工作台。","cover":"/images/project4-tool.jpg"}],"anime":[{"id":"evangelion","title":"新世纪福音战士","group":"认真写过"},{"id":"worldend","title":"末日时在做什么？有没有空？可以来拯救吗？","group":"认真写过"},{"id":"mushoku","title":"无职转生～到了异世界就拿出真本事～","group":"认真写过"},{"id":"makeine","title":"败犬女主太多了！","group":"认真写过"},{"id":"heavenly","title":"天国大魔境","group":"认真写过"},{"id":"bocchi","title":"孤独摇滚！","group":"认真写过"},{"id":"kaguya3","title":"辉夜大小姐想让我告白 第三季","group":"认真写过"},{"id":"edgerunners","title":"赛博朋克：边缘行者","group":"认真写过"},{"id":"sao","title":"刀剑神域","group":"顺带提到"},{"id":"fmab","title":"钢之炼金术师 FULLMETAL ALCHEMIST","group":"顺带提到"},{"id":"aot","title":"进击的巨人","group":"顺带提到"},{"id":"akira","title":"阿基拉","group":"顺带提到"},{"id":"astroboy","title":"铁臂阿童木","group":"顺带提到"},{"id":"gits","title":"攻壳机动队","group":"顺带提到"},{"id":"tokyoghoul","title":"东京喰种","group":"顺带提到"},{"id":"parasyte","title":"寄生兽 生命的准则","group":"顺带提到"},{"id":"umaru","title":"干物妹！小埋","group":"顺带提到"},{"id":"konosuba","title":"为美好的世界献上祝福！","group":"顺带提到"},{"id":"dal","title":"约会大作战","group":"顺带提到"},{"id":"ajin","title":"亚人","group":"顺带提到"},{"id":"naruto","title":"火影忍者","group":"顺带提到"},{"id":"demonslayer","title":"鬼灭之刃","group":"顺带提到"},{"id":"jujutsu","title":"咒术回战","group":"顺带提到"},{"id":"umamusume","title":"赛马娘 Pretty Derby","group":"顺带提到"},{"id":"zombieland","title":"佐贺偶像是传奇","group":"顺带提到"},{"id":"threbody2","title":"我的三体：章北海传","group":"只在引文里出现"},{"id":"hikaru","title":"棋魂","group":"只在引文里出现"},{"id":"codegeass","title":"Code Geass 反叛的鲁路修","group":"只在引文里出现"},{"id":"psychopass","title":"心理测量者","group":"只在引文里出现"},{"id":"madoka","title":"魔法少女小圆","group":"只在引文里出现"}],"musicPlaylists":[{"id":"huayu","title":"华语","shareUrl":"https://c6.y.qq.com/base/fcgi-bin/u?__=RKMrcSacU4aK","count":79},{"id":"eason","title":"Eason","shareUrl":"https://c6.y.qq.com/base/fcgi-bin/u?__=s2CLp7acUxTj","count":15},{"id":"jpop","title":"J-POP","shareUrl":"https://c6.y.qq.com/base/fcgi-bin/u?__=0ngyu9acUJhH","count":111}]};
 
 const app = document.querySelector('#app');
 let site = { eyebrow: 'JIANLI / PERSONAL SPACE', bio: '', avatar: '', nickname: '笺离 Jianli', social: [], tags: [], contacts: {} };
@@ -46,11 +49,11 @@ let playlistTrackCount = 0;
 const state = { view: 'home', quoteIndex: 0, articleFilter: '全部', articleQuery: '', photoFilter: '全部', animeFilter: '全部', photoGroupId: null, photoIndex: 0, musicTrackId: null };
 const loadedData = new Set();
 const routeData = {
-  home: ['site', 'articles', 'photos', 'projects', 'anime', 'music'],
+  home: landing ? [] : ['site', 'articles', 'photos', 'projects', 'anime', 'music'],
   articles: ['articles'],
-  photos: ['photos'],
-  projects: ['projects'],
-  anime: ['anime', 'articles', 'anime-notes'],
+  photos: ['photos','space'],
+  projects: ['projects','space'],
+  anime: ['anime', 'articles', 'anime-notes','space'],
   picks: ['music'],
 };
 
@@ -90,10 +93,24 @@ function rebuildDataIndexes() {
 }
 
 async function loadDataForView(view) {
+  if (view === 'home' && landing && !loadedData.has('site')) {
+    ({site, quotes} = landing);
+    if (!loadedData.has('articles')) articles = landing.articles;
+    if (!loadedData.has('photos')) ({photos, photoGroups} = landing);
+    if (!loadedData.has('projects')) projects = landing.projects;
+    if (!loadedData.has('anime')) anime = landing.anime;
+    if (!loadedData.has('music')) ({musicPlaylists, featuredMusic} = landing);
+    loadedData.add('site');
+  }
   const names = routeData[view] || routeData.home;
   const pending = names.filter((name) => !loadedData.has(name));
   await Promise.all(pending.map(async (name) => {
-    const module = await import(`./data/${name}.js?v=4a6630a153b0`);
+    if (name === 'space') {
+      ({film3dSection, stage3dSection, wall3dSection, initSpace3D} = await import('./space3d.js?v=0e1ce442ccc1'));
+      loadedData.add(name);
+      return;
+    }
+    const module = await import(`./data/${name}.js?v=0e1ce442ccc1`);
     if (name === 'site') ({ site, quotes } = module);
     if (name === 'articles') ({ articles } = module);
     if (name === 'photos') ({ photos, photoGroups } = module);
@@ -108,7 +125,7 @@ async function loadDataForView(view) {
 
 // Build fills this list from files actually shipped. New daily editions keep
 // their original URL until a matching small edition exists.
-const previews = new Set(["1631165940-01.webp","1645075169-01.webp","1672505042-10.webp","1677845298-01.webp","1727719229-01.webp","1736931316-01.webp","1763839954-01.webp","2026-12-31.webp","2027-01-01.webp","evangelion.webp","home.webp","mobile-home.webp","mushoku.webp","project1-real.webp","project2-real.webp","project4-tool.webp"]);
+const previews = new Set(["1631165940-01.webp","1645075169-01.webp","1672505042-10.webp","1677845298-01.webp","1727719229-01.webp","1736931316-01.webp","1763839954-01.webp","2026-12-31.webp","2027-01-01.webp","2027-01-02.webp","avatar.webp","evangelion.webp","home-tiny.webp","home.webp","mobile-home-tiny.webp","mobile-home.webp","mushoku.webp","project1-real.webp","project2-real.webp","project4-tool.webp"]);
 function previewUrl(path) {
   const name = path.split('/').pop().replace(/\.\w+$/, '.webp');
   return previews.has(name) ? assetUrl('/images/previews/' + name) : assetUrl(path);
@@ -117,34 +134,6 @@ const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 6
 const musicEmbedUrl = (track) => `https://i.y.qq.com/n2/m/outchain/player/index.html?songid=${track.id}&songtype=${track.songtype || 0}`;
 const assetUrl = (url) => typeof url === 'string' && url.startsWith('/') ? `${url}${url.includes('?') ? '&' : '?'}v=${assetVersion}` : url;
 const currentMusic = () => musicById.get(state.musicTrackId) || featuredMusic[0];
-
-const icon = (name, size = 17) => {
-  const paths = {
-    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    arrowUp: '<path d="m5 12 7-7 7 7M12 19V5"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>',
-    moon: '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.7 6.7 0 0 0 21 12.8Z"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    close: '<path d="m6 6 12 12M18 6 6 18"/>',
-    down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
-    download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>',
-    spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
-    github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.5 5.5 0 0 0 19.3 3.7 5.1 5.1 0 0 0 19.2 0S18 0 15 2.1a13.4 13.4 0 0 0-6 0C6 0 4.8 0 4.8 0a5.1 5.1 0 0 0-.1 3.7A5.5 5.5 0 0 0 3.2 7.5c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 9 18v4"/>',
-    play: '<path d="m8 5 11 7-11 7V5Z"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-    camera: '<path d="M4 7h3l1.6-2h6.8L17 7h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/>',
-    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 5.5v16M8 7h8M8 11h7"/>',
-    music: '<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
-    layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
-    film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 8h4M17 8h4M3 16h4M17 16h4"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    external: '<path d="M14 3h7v7M21 3l-9 9"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-    grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
-    quote: '<path d="M10 11H5a4 4 0 0 1 4-4h1v4Zm9 0h-5a4 4 0 0 1 4-4h1v4Z"/><path d="M5 11v5M14 11v5"/>'
-  };
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
-};
 
 const filterButtons = (filters, active, type) => filters.map((filter) => `<button class="filter-pill ${active === filter ? 'active' : ''}" data-filter-type="${type}" data-filter="${filter}" aria-pressed="${active === filter}">${filter}</button>`).join('');
 const highlightText = (value) => {
@@ -165,15 +154,6 @@ function pageHeader(kicker, title, sub) {
     <div class="page-hero"><div class="section-kicker">${kicker}</div><h1 class="section-title">${title}</h1><p class="section-sub">${sub}</p></div>`;
 }
 
-function header() {
-  const links = [['home', '首页'], ['articles', '文章'], ['photos', '光影记录'], ['projects', '作品'], ['anime', '番剧'], ['picks', '好物']];
-  return `<header class="site-header on-hero" id="siteHeader"><div class="nav-wrap">
-    <button class="brand" data-view="home" aria-label="回到首页"><span class="brand-mark">笺</span><span>笺离 <small>JIANLI SPACE</small></span></button>
-    <nav class="nav-links" id="navLinks" aria-label="主导航"><a class="nav-link daily-link" href="/daily/">每日一篇</a>${links.map(([id, label]) => `<button class="nav-link ${id === 'home' ? 'active' : ''}" data-view="${id}">${label}</button>`).join('')}</nav>
-    <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="切换主题">${icon('moon')}</button><button class="icon-btn menu-btn" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu" aria-haspopup="dialog">${icon('menu')}</button></div>
-  </div></header>`;
-}
-
 function mobileMenu() {
   const links = [['home', '首页'], ['articles', '文章'], ['photos', '光影记录'], ['projects', '作品'], ['anime', '番剧'], ['picks', '好物']];
   return `<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-labelledby="mobileMenuTitle" hidden><div class="mobile-menu-panel"><div class="mobile-menu-head"><div><span class="section-kicker">JIANLI SPACE</span><h2 id="mobileMenuTitle">去哪里坐一会儿</h2></div><button class="icon-btn" id="mobileMenuClose" aria-label="关闭菜单">${icon('close')}</button></div><nav class="mobile-menu-links" aria-label="移动端主导航"><a class="mobile-menu-link nav-link daily-link" href="/daily/">每日一篇</a>${links.map(([id, label]) => `<button class="mobile-menu-link nav-link ${id === state.view ? 'active' : ''}" data-view="${id}"><span>${label}</span><span aria-hidden="true">↗</span></button>`).join('')}</nav><div class="mobile-menu-foot"><span>主题</span><button class="theme-choice" id="mobileThemeToggle" type="button">${icon('moon', 16)}<span>切换明暗</span></button></div></div></div>`;
@@ -187,26 +167,6 @@ function wallpaper() {
     <div class="wp-grid"></div><div class="wp-glow"></div>
     <div class="wp-vinyl"><img loading="lazy" id="wpVinylImg" alt="" width="500" height="500" decoding="async"></div>
     <div class="wp-sweep"></div></div>`;
-}
-function heroAtlas() {
-  const petals = Array.from({length:16}, (_,i) =>
-    `<i style="left:${(i*43+3)%99}%;top:${(i*23+15)%94}%;animation-delay:-${i*2.7}s;animation-duration:${10+i%6}s"></i>`).join('');
-  return `<div class="hero-atlas" aria-hidden="true">
-    <div class="wp-figure">${scenePicture('home')}</div>
-    <div class="wp-orbit">
-      <svg viewBox="0 0 600 600" fill="none" stroke="currentColor">
-        <circle cx="300" cy="300" r="292" opacity=".35"/>
-        <circle cx="300" cy="300" r="280" stroke-width="9" stroke-dasharray="1 8.774" opacity=".65"/>
-        <circle cx="300" cy="300" r="257" stroke-dasharray="320 40 11 12 65 32" stroke-width="1.5"/>
-        <circle cx="300" cy="300" r="247" stroke="var(--ice)" stroke-width="5" stroke-dasharray="130 640"/>
-        <path d="M300 0v20M300 580v20M0 300h20M580 300h20" stroke-width="3"/>
-        <path d="M513 76l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="currentColor"/>
-      </svg>
-    </div>
-    
-    <div class="wp-petals">${petals}</div>
-    <span class="wp-hud">JL &nbsp; / &nbsp; ${photos.length} FRAMES &nbsp; + &nbsp; ${photoGroups.length} GROUPS</span>
-  </div>`;
 }
 let sceneObserver;
 function syncRecord(track) {
@@ -260,53 +220,8 @@ function bindWallpaperFocus() {
   }
   for (const type of ['pointerover','pointerout','focusin','focusout']) document.addEventListener(type,highlight,{passive:true});
 }
-function heroArchive() {
-  const sorted = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const latest = sorted[0];
-  const first = sorted[sorted.length - 1];
-  const firstGroup = photoGroups[0];
-  const firstPhoto = firstGroup ? photoById.get(firstGroup.items[0]) : null;
-  const collected = firstPhoto ? String(firstPhoto.date).replaceAll('-', '.') : '';
-  const node = (view, small, title, meta) => `<li><button class="hero-archive-node" type="button" data-view="${view}" aria-label="${meta}：${title}，前往对应页面"><i></i><small>${small}</small><b>${title}</b><em>${meta}</em></button></li>`;
-  return `<nav class="hero-archive" aria-label="创作时间线">
-    <ol class="hero-archive-line">
-      ${node('articles', String(first.date).replaceAll('-', '.'), first.title, `第一篇日志 · ${first.category}`)}
-      ${node('articles', String(latest.date).replaceAll('-', '.'), latest.title, `最近一篇 · ${latest.category}`)}
-      ${node('photos', `${collected} · 收录`, firstGroup ? firstGroup.title : '光影记录', `光影首组 · ${photos.length} 张 / ${photoGroups.length} 组`)}
-      ${node('projects', projects.map((item) => item.index).join(' · '), projects.map((item) => item.title).join(' · '), `作品档案 · ${projects.length} 个项目`)}
-    </ol>
-    <div class="hero-archive-foot"><span>JL · PERSONAL RECORD</span><span>${String(articles.length).padStart(2, '0')} NOTES · ${photos.length} FRAMES · ${anime.length} ANIME · ${String(projects.length).padStart(2, '0')} BUILDS</span></div>
-  </nav>`;
-}
-function heroUpdated() {
-  return '<a class="hero-updated" href="/daily/">UPDATED <time data-letter-date></time> · 读当天来信</a>';
-}
-function hero() {
-  return `<section class="hero" id="top">
-  ${heroAtlas()}${sceneButton('home')}
-  <div class="hero-inner">
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="eyebrow-dot"></span>${site.eyebrow}</div>
-      <h1>把喜欢的事，<br /><em>做成自己的风景。</em></h1>
-      <p class="hero-intro">${site.bio}</p>
-      <div class="hero-cta">
-        <button class="btn btn-primary" type="button" data-scroll="homeContent">探索我的空间 ${icon('arrow', 16)}</button>
-        <a class="btn btn-ghost" href="https://github.com/Jianli233" target="_blank" rel="noreferrer">${icon('github', 16)} GitHub</a>
-        <button class="btn btn-ghost" type="button" data-scroll="homeMusic">${icon('music', 16)} 听一首</button>
-      </div>
-      <a class="letter-strip" title="阅读每日一篇" href="/daily/"><b>每日一篇</b><span data-letter-title>每日一篇 · 写给路过这里的你</span></a><div class="hero-meta"><span>ACGN / PHOTO / BUILD</span><span>EST. 2026</span>${heroUpdated()}</div>
-      <div class="quote-card"><div class="quote-label">${icon('quote', 14)} 座右铭 / MOTTO</div><button id="newQuote" type="button">换一句 ${icon('spark', 12)}</button><p id="quoteText">${quotes[0]}</p></div>
-    </div>
-    <div class="hero-stage">
-      <div class="hero-signature"><div class="hero-card"><div class="hero-card-img"><img src="${assetUrl(site.avatar)}" alt="笺离的视觉头像" width="483" height="417" fetchpriority="high" /></div><div class="hero-card-caption"><div><b>笺离的个人空间</b><span>一份正在更新的生活切片</span></div><span>${articles.length} 篇 · ${photos.length} 张</span></div></div>
-      <div class="tape">把灵感收好，下一次就从这里出发。<small>— a note from Jianli</small></div></div>
-    </div>
-    ${heroArchive()}
-  </div>
-</section>`;
-}
 function sidebar() {
-  return `<aside class="sidebar"><div class="profile-card"><div class="avatar"><img src="${assetUrl(site.avatar)}" alt="${site.nickname}头像" width="483" height="417" decoding="async" /></div><h3>${site.nickname}</h3><p>${site.bio}</p><div class="profile-actions"><button class="btn btn-primary" data-view="projects">看作品</button><a class="btn btn-ghost" href="${site.social.find((item) => item.icon === 'mail')?.href || '#/home'}">联系</a></div><div class="social-row">${site.social.map((item) => `<a href="${item.href}" target="_blank" rel="noreferrer" aria-label="${item.label}">${icon(item.icon, 15)}</a>`).join('')}</div><div class="stats-grid">${[{value:articles.length,label:"文章"},{value:photos.length,label:"光影"},{value:projects.length,label:"作品"},{value:anime.length,label:"番剧"}].map((stat) => `<div class="stat"><b>${String(stat.value).padStart(2,"0")}</b><span>${stat.label}</span></div>`).join("")}</div></div><div class="side-card"><div class="side-heading">最近更新 <span>RECENT</span></div><div class="update-list">${articles.slice(0, 3).map((item) => `<div class="update-item"><b>${item.title}</b><i class="update-dot"></i><span>${item.date} · ${item.category}</span></div>`).join('')}</div></div><div class="side-card"><div class="side-heading">标签云 <span>TOPICS</span></div><div class="tag-cloud">${site.tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="side-card contact-card"><div class="side-heading">直接联系 <span>CONTACT</span></div><div class="contact-list"><span>抖音 <b>${site.contacts.douyinName}</b></span><span>抖音号 <b>${site.contacts.douyinId}</b></span><span>QQ <b>${site.contacts.qq}</b></span><span>微信 <b>${site.contacts.wechat}</b></span></div></div></aside>`;
+  return `<aside class="sidebar"><div class="profile-card"><div class="avatar"><img src="${previewUrl(site.avatar)}" data-fallback="${assetUrl(site.avatar)}" alt="${site.nickname}头像" width="483" height="417" decoding="async" /></div><h3>${site.nickname}</h3><p>${site.bio}</p><div class="profile-actions"><button class="btn btn-primary" data-view="projects">看作品</button><a class="btn btn-ghost" href="${site.social.find((item) => item.icon === 'mail')?.href || '#/home'}">联系</a></div><div class="social-row">${site.social.map((item) => `<a href="${item.href}" target="_blank" rel="noreferrer" aria-label="${item.label}">${icon(item.icon, 15)}</a>`).join('')}</div><div class="stats-grid">${[{value:articles.length,label:"文章"},{value:photos.length,label:"光影"},{value:projects.length,label:"作品"},{value:anime.length,label:"番剧"}].map((stat) => `<div class="stat"><b>${String(stat.value).padStart(2,"0")}</b><span>${stat.label}</span></div>`).join("")}</div></div><div class="side-card"><div class="side-heading">最近更新 <span>RECENT</span></div><div class="update-list">${articles.slice(0, 3).map((item) => `<div class="update-item"><b>${item.title}</b><i class="update-dot"></i><span>${item.date} · ${item.category}</span></div>`).join('')}</div></div><div class="side-card"><div class="side-heading">标签云 <span>TOPICS</span></div><div class="tag-cloud">${site.tags.map((tag) => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="side-card contact-card"><div class="side-heading">直接联系 <span>CONTACT</span></div><div class="contact-list"><span>抖音 <b>${site.contacts.douyinName}</b></span><span>抖音号 <b>${site.contacts.douyinId}</b></span><span>QQ <b>${site.contacts.qq}</b></span><span>微信 <b>${site.contacts.wechat}</b></span></div></div></aside>`;
 }
 
 function features() {
@@ -340,7 +255,10 @@ function musicLounge() {
 }
 
 function homeView() {
-  return `<div class="page-view active" id="homeView">${hero()}<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　<span data-letter-author>笺离</span> 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img fetchpriority="low" decoding="async" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div></div>`;
+  return `<div class="page-view active" id="homeView">${hero({site,quotes,articles,photos,photoGroups,projects,anime})}${homeContent()}</div>`;
+}
+function homeContent() {
+  return `<div class="page-shell" id="homeContent"><div class="home-layout">${sidebar()}<div class="content-col"><a class="letter-card" href="/daily/"><div><small>每日一篇　/　<span data-letter-author>笺离</span> 撰写　<time data-letter-date></time></small><strong data-letter-title>写给每一位来访者的信</strong><p data-letter-summary>从一个细节开始，每天和你聊一件值得多想一会儿的事。</p></div><img fetchpriority="low" decoding="async" width="140" height="140" loading="lazy" alt=""></a><div class="section-head"><div><div class="section-kicker">A LITTLE OVERVIEW</div><h2 class="section-title">精选切片</h2><p class="section-sub">从最近的作品、文章和观看记录里，挑一些想和你分享的。</p></div><button class="view-all" data-view="articles">查看全部 ${icon('arrow', 13)}</button></div>${features()}<div class="section-head"><div><div class="section-kicker">FROM THE NOTEBOOK</div><h2 class="section-title">最近写下</h2><p class="section-sub">关于创作、生活和那些还没来得及说完的话。</p></div><button class="view-all" data-view="articles">更多文章 ${icon('arrow', 13)}</button></div><div class="content-list">${articles.slice(0, 3).map((item) => articleCard(item)).join('')}</div>${musicLounge()}</div></div></div>`;
 }
 
 function articlesView() {
@@ -491,7 +409,7 @@ let renderSequence = 0;
 async function renderCurrentView({ silent = false } = {}) {
   const sequence = ++renderSequence;
   const main = document.querySelector('#mainContent');
-  if (main && !silent) {
+  if (main && !silent && state.view !== "home") {
     main.setAttribute('aria-busy', 'true');
     main.innerHTML = '<div class="view-loading" role="status"><span class="loading-dot"></span>正在整理这一页…</div>';
   }
@@ -510,7 +428,12 @@ async function renderCurrentView({ silent = false } = {}) {
   if (sequence !== renderSequence) return;
   const factory = viewFactories[state.view] || homeView;
   if (!main) return;
-  main.innerHTML = factory();
+  const first = main.querySelector('#homeView');
+  if (first && state.view === 'home' && !first.querySelector('#homeContent')) {
+    first.insertAdjacentHTML('beforeend', homeContent());
+  } else {
+    main.innerHTML = factory();
+  }
   main.removeAttribute('aria-busy');
   main.setAttribute('aria-label', `${routeMeta[state.view]?.label || '当前'} 页面`);
   main.querySelector('.page-view')?.classList.add('active');
@@ -520,12 +443,21 @@ async function renderCurrentView({ silent = false } = {}) {
 }
 
 async function render() {
-  app.innerHTML = `<a class="skip-link" href="#homeContent">跳到主要内容</a>${header()}${mobileMenu()}${wallpaper()}<div class="route-canvas" aria-hidden="true"><span class="route-canvas-rule"></span><span class="route-canvas-num" id="routeCanvasNum"></span><span class="route-canvas-tag" id="routeCanvasTag"></span></div><main id="mainContent" tabindex="-1"></main><div class="sr-status" id="srStatus" role="status" aria-live="polite"></div>${footer()}${modals()}${floatingTools()}`;
+  // Reuse the pre-rendered hero so its decoded picture stays on screen.
+  if (!app.querySelector('#mainContent')) {
+    app.innerHTML = `${header()}<main id="mainContent" tabindex="-1"></main>`;
+  }
+  app.insertAdjacentHTML('afterbegin', `<a class="skip-link" href="#homeContent">跳到主要内容</a>`);
+  app.querySelector('#mainContent').insertAdjacentHTML('beforebegin', `${mobileMenu()}${wallpaper()}<div class="route-canvas" aria-hidden="true"><span class="route-canvas-rule"></span><span class="route-canvas-num" id="routeCanvasNum"></span><span class="route-canvas-tag" id="routeCanvasTag"></span></div>`);
+  app.insertAdjacentHTML('beforeend', `<div class="sr-status" id="srStatus" role="status" aria-live="polite"></div>${footer()}${modals()}${floatingTools()}`);
+  app.removeAttribute('data-warming');
   bindEvents();
   updateRouteCanvas();
   syncNav();
   await renderCurrentView();
   updateThemeIcons();
+  const queued = app.querySelector('[data-queued]');
+  if (queued) { queued.removeAttribute('data-queued'); queued.click(); }
 }
 
 let menuTrigger = null;
@@ -610,7 +542,18 @@ const articleGridContent = () => {
   const hint = query ? `没有和「${query}」匹配的文章。` : '这个分类下暂时没有文章。';
   return `<div class="empty-state" role="status"><b>没有找到匹配的文章</b>${hint}换个关键词，或者清空筛选条件再试一次。<br><button type="button" data-reset-articles>显示全部文章</button></div>`;
 };
-function openArticle(id, sectionHeading) {
+async function openArticle(id, sectionHeading) {
+  if (!loadedData.has('articles')) {
+    const sequence = renderSequence;
+    const trigger = document.activeElement;
+    announce('正在打开文章');
+    try { await loadDataForView('articles'); }
+    catch {
+      if (sequence === renderSequence && articles.some(item => item.id === id)) location.assign('/articles/' + id + '/');
+      return;
+    }
+    if (sequence !== renderSequence || trigger !== document.activeElement) return;
+  }
   const item = articles.find((article) => article.id === id); if (!item) return;
   const sections = item.sections || [];
   const toc = sections.filter((section) => section.heading).map((section) => `<a href="#article-section-${sections.indexOf(section)}">${section.heading}</a>`).join('');
@@ -863,13 +806,12 @@ function bindEvents() {
   const pause = () => document.body.classList.toggle('wp-paused', document.hidden);
   document.addEventListener('visibilitychange', pause);
   pause();
-  document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+  document.querySelectorAll('#siteHeader [data-view],#mobileMenu [data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelector('#themeToggle')?.addEventListener('click', toggleTheme); document.querySelector('#floatingTheme')?.addEventListener('click', toggleTheme);
   document.querySelector('#menuToggle')?.addEventListener('click', () => { if (document.querySelector('#mobileMenu')?.classList.contains('open')) closeMobileMenu(); else openMobileMenu(); });
   document.querySelector('#mobileMenuClose')?.addEventListener('click', () => closeMobileMenu());
   document.querySelector('#mobileMenu')?.addEventListener('click', (event) => { if (event.target.id === 'mobileMenu') closeMobileMenu(); });
   document.querySelector('#mobileThemeToggle')?.addEventListener('click', toggleTheme);
-  document.querySelectorAll('[data-scroll]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.scroll}`)?.scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'start' })));
   document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => closeModal(button.dataset.close)));
   document.querySelector('#articleDrawer')?.addEventListener('click', (event) => { if (event.target.id === 'articleDrawer') closeModal('articleDrawer'); });
   document.querySelector('#lightbox')?.addEventListener('click', (event) => { if (event.target.id === 'lightbox') closeModal('lightbox'); });
@@ -918,7 +860,7 @@ function bindCurrentViewEvents() {
   document.querySelectorAll('[data-feature-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.featureView)));
   bindDynamicEvents();
   bindProjectTilt();
-  space3dCleanup = initSpace3D();
+  space3dCleanup = initSpace3D?.();
 }
 function bindDynamicEvents() {
   document.querySelectorAll('[data-reset-articles]').forEach((button) => button.addEventListener('click', () => { state.articleQuery = ''; state.articleFilter = '全部'; renderCurrentView({ silent: true }).then(() => document.querySelector('[data-filter-type="article"][data-filter="全部"]')?.focus({ preventScroll: true })); }));
