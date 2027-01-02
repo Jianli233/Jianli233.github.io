@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-02",
+  "ok": true,
+  "checkedAt": "2027-01-02T16:16:54+08:00",
+  "runId": "53271001242",
+  "detail": {
+    "status": "ok",
+    "title": "南下宣传的起步",
+    "liveLatestToday": true,
+    "repoHas": true
+  },
+  "firstOkAt": "2027-01-02T16:16:54+08:00"
+}
